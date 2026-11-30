@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { track } from '@/lib/consent/tags';
@@ -9,6 +9,11 @@ import { track } from '@/lib/consent/tags';
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', company: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  // Mindestzeit gegen Bots: das Formular schickt mit, wie lange es schon angezeigt wird.
+  const angezeigtAb = useRef<number | null>(null);
+  useEffect(() => {
+    angezeigtAb.current = Date.now();
+  }, []);
   const t = useTranslation();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -18,7 +23,7 @@ export default function Contact() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, _t: angezeigtAb.current === null ? 0 : Date.now() - angezeigtAb.current }),
       });
       if (res.ok) {
         setStatus('sent');

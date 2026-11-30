@@ -1,126 +1,96 @@
 import { NextResponse } from 'next/server';
 import { meldeServerCta } from '@/lib/analytics/server-cta';
+import { clientIp, formularDrossel, pruefeZeit } from '@/lib/formular-drossel';
+import { hubspotEingang } from '@/lib/hubspot-formular';
 
-// --- Simple in-memory IP rate limit (per server instance) ---------------
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const RATE_LIMIT_MAX = 5;
-const hits = new Map<string, number[]>();
+// Partnerprogramm-Anmeldung case-connect.de/partner.
+// Schutz (Sicherheitswelle 6, 30.11.2026): Honeypot, Mindestzeit (_t),
+// dauerhafte Drossel in Supabase (lib/formular-drossel.ts), fail-closed (503).
+// HubSpot: neuer Kontakt mit Notiz NUR an diesem neuen Kontakt; bekannte
+// Adresse = Aufgabe ohne Zuordnung (lib/hubspot-formular.ts).
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) {
-    for (const [key, times] of hits) {
-      if (times.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) hits.delete(key);
-    }
-  }
-  return recent.length > RATE_LIMIT_MAX;
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const HUBSPOT = 'https://api.hubapi.com';
-
-async function attachPartnerNote(token: string, contactId: string, body: string) {
-  await fetch(`${HUBSPOT}/crm/v3/objects/notes`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      properties: { hs_timestamp: Date.now(), hs_note_body: body },
-      associations: [
-        {
-          to: { id: contactId },
-          types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }], // note → contact
-        },
-      ],
-    }),
-  });
-}
+const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+const text = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
 export async function POST(req: Request) {
+  let body: Record<string, unknown>;
   try {
-    const { name, firma, email, phone, partnertyp, branche, website } = await req.json();
-
-    // Honeypot: real users never fill the hidden "website" field.
-    if (website) {
-      return NextResponse.json({ ok: true });
-    }
-
-    if (!name || !firma || !email) {
-      return NextResponse.json({ error: 'Pflichtfelder fehlen.' }, { status: 400 });
-    }
-    if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
-      return NextResponse.json({ error: 'Ungültige E-Mail-Adresse.' }, { status: 400 });
-    }
-
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-      req.headers.get('x-real-ip') ||
-      'unknown';
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: 'Zu viele Anfragen. Bitte später erneut versuchen.' },
-        { status: 429 }
-      );
-    }
-
-    const token = process.env.HUBSPOT_API_TOKEN;
-    if (token) {
-      const [firstname, ...rest] = String(name).trim().split(' ');
-      const lastname = rest.join(' ') || '';
-      const noteBody =
-        `Partnerprogramm-Anmeldung (case-connect.de/partner)\n\n` +
-        `Firma: ${firma}\n` +
-        `Partnertyp: ${partnertyp || '—'}\n` +
-        `Branche/Zielkunden: ${branche || '—'}\n` +
-        `Telefon: ${phone || '—'}`;
-
-      const contactRes = await fetch(`${HUBSPOT}/crm/v3/objects/contacts`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          properties: {
-            firstname,
-            lastname,
-            email,
-            phone: phone || '',
-            company: String(firma),
-            hs_lead_status: 'NEW',
-            message: noteBody,
-          },
-        }),
-      });
-
-      if (contactRes.ok) {
-        const contact = await contactRes.json().catch(() => null);
-        if (contact?.id) await attachPartnerNote(token, contact.id, noteBody);
-      } else {
-        // Duplicate email etc. — look up and attach the note so it is never lost.
-        const errBody = await contactRes.text();
-        console.error('HubSpot partner contact create failed:', contactRes.status, errBody);
-        const lookup = await fetch(`${HUBSPOT}/crm/v3/objects/contacts/search`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] }],
-            limit: 1,
-          }),
-        });
-        const found = await lookup.json().catch(() => null);
-        const contactId = found?.results?.[0]?.id;
-        if (contactId) await attachPartnerNote(token, contactId, noteBody);
-      }
-    }
-
-    // Reichweitenmessung: nur "Anfrage angekommen", ohne Formularinhalte.
-    meldeServerCta(req, 'partner');
-
-    return NextResponse.json({ ok: true });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Unbekannter Fehler';
-    console.error('Partner form error:', msg);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: 400 });
   }
+
+  // Honeypot: real users never fill the hidden "website" field.
+  if (body.website) {
+    return NextResponse.json({ ok: true });
+  }
+
+  if (pruefeZeit(body._t) !== 'ok') {
+    return NextResponse.json({ error: 'Bitte einen Moment warten und erneut absenden.' }, { status: 400 });
+  }
+
+  const name = text(body.name, 200);
+  const firma = text(body.firma, 200);
+  const email = text(body.email, 254);
+  const phone = text(body.phone, 100);
+  const partnertyp = text(body.partnertyp, 200);
+  const branche = text(body.branche);
+
+  if (!name || !firma || !email) {
+    return NextResponse.json({ error: 'Pflichtfelder fehlen.' }, { status: 400 });
+  }
+  if (!EMAIL_RE.test(email)) {
+    return NextResponse.json({ error: 'Ungültige E-Mail-Adresse.' }, { status: 400 });
+  }
+
+  let drossel: string;
+  try {
+    drossel = await formularDrossel('case-partner', clientIp((n) => req.headers.get(n)), email);
+  } catch {
+    console.error('Partner: Drossel nicht erreichbar');
+    return NextResponse.json(
+      { error: 'Gerade nicht verfügbar. Bitte schreiben Sie an info@case-connect.de.' },
+      { status: 503 }
+    );
+  }
+  if (drossel !== 'ok') {
+    return NextResponse.json(
+      { error: 'Zu viele Anfragen. Bitte später erneut versuchen.' },
+      { status: 429, headers: { 'Retry-After': '3600' } }
+    );
+  }
+
+  const token = process.env.HUBSPOT_API_TOKEN;
+  if (token) {
+    const angaben =
+      `Firma: ${firma}\n` +
+      `Partnertyp: ${partnertyp || '—'}\n` +
+      `Branche/Zielkunden: ${branche || '—'}\n` +
+      `Telefon: ${phone || '—'}`;
+    try {
+      const [firstname, ...rest] = name.split(' ');
+      await hubspotEingang(token, {
+        kontakt: {
+          firstname,
+          lastname: rest.join(' ') || '',
+          email,
+          phone,
+          company: firma,
+          hs_lead_status: 'NEW',
+          message: `Partnerprogramm-Anmeldung (case-connect.de/partner)\n\n${angaben}`,
+        },
+        notiz: `Partnerprogramm-Anmeldung (case-connect.de/partner)\n\n${angaben}`,
+        aufgabeTitel: 'Partnerprogramm-Anmeldung case-connect.de',
+        aufgabeText: `Name: ${name}\nE-Mail: ${email}\n${angaben}`,
+      });
+    } catch (err) {
+      console.error('Partner form HubSpot error:', err instanceof Error ? err.message : 'unbekannt');
+      return NextResponse.json({ error: 'Verarbeitung fehlgeschlagen.' }, { status: 500 });
+    }
+  }
+
+  // Reichweitenmessung: nur "Anfrage angekommen", ohne Formularinhalte.
+  meldeServerCta(req, 'partner');
+
+  return NextResponse.json({ ok: true });
 }
