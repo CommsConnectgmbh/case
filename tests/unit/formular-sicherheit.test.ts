@@ -4,13 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Resend, HubSpot (fetch) und Drossel sind Doubles, die jeden Aufruf mitschreiben.
 
 const mails: { to: string; subject: string; text?: string; html?: string }[] = [];
-let resendFehler = false;
+let resendFehler = false; // Bestaetigung an Absender von Resend abgelehnt (error-Feld)
+let internFehler: "nein" | "error" | "wirft" = "nein"; // interne Meldung an WIDERRUF_NOTIFY
+let aufgabeStatus = 201; // HubSpot-Aufgabe
 vi.mock("resend", () => ({
   Resend: class {
     emails = {
       send: async (m: (typeof mails)[number]) => {
         mails.push(m);
-        return resendFehler && m.to !== "intern@case.test" ? { data: null, error: { message: "x" } } : { data: { id: "x" }, error: null };
+        if (m.to === "intern@case.test") {
+          if (internFehler === "wirft") throw new Error("Netz");
+          if (internFehler === "error") return { data: null, error: { message: "x" } };
+          return { data: { id: "i" }, error: null };
+        }
+        return resendFehler ? { data: null, error: { message: "x" } } : { data: { id: "x" }, error: null };
       },
     };
   },
@@ -43,6 +50,7 @@ vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
   hubspot.push({ methode: init.method || "GET", pfad: u.pathname, body: init.body ? JSON.parse(String(init.body)) : null });
   if (u.pathname === "/crm/v3/objects/contacts")
     return new Response(JSON.stringify(kontaktStatus < 300 ? { id: "neu-1" } : { message: "Contact already exists" }), { status: kontaktStatus });
+  if (u.pathname === "/crm/v3/objects/tasks" && aufgabeStatus >= 300) return new Response("{}", { status: aufgabeStatus });
   return new Response(JSON.stringify({ id: "x" }), { status: 201 });
 });
 
@@ -76,6 +84,8 @@ beforeEach(() => {
   drosselAntwort = "ok";
   kontaktStatus = 201;
   resendFehler = false;
+  internFehler = "nein";
+  aufgabeStatus = 201;
 });
 
 describe("Widerruf: Bestätigung ohne Formularwerte", () => {
@@ -114,12 +124,56 @@ describe("Widerruf: Bestätigung ohne Formularwerte", () => {
     expect((hubspot[0].body as { properties: Record<string, string> }).properties.hs_task_body).toContain("&lt;script&gt;");
   });
 
-  it("Bestätigung abgelehnt: interne Meldung geht trotzdem, mailFailed=true", async () => {
+  it("Reihenfolge: erst HubSpot-Aufgabe und interne Meldung, dann Bestätigung", async () => {
+    await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+    expect(mails.map((m) => m.to)).toEqual(["intern@case.test", "a@b.de"]);
+    expect(hubspot.map((h) => h.pfad)).toEqual(["/crm/v3/objects/tasks"]);
+  });
+
+  it("Bestätigung von Resend abgelehnt: erfasst, mailFailed=true", async () => {
     resendFehler = true;
     const res = await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+    expect(res.status).toBe(200);
     expect((await res.json()).mailFailed).toBe(true);
-    expect(mails.map((m) => m.to)).toEqual(["a@b.de", "intern@case.test"]);
-    expect(mails[1].subject).toContain("FEHLGESCHLAGEN");
+  });
+
+  for (const intern of ["error", "wirft"] as const) {
+    it(`HubSpot ok, interne Mail ${intern}: erfasst (HubSpot), Bestätigung geht raus`, async () => {
+      internFehler = intern;
+      const res = await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+      expect(res.status).toBe(200);
+      expect((await res.json()).mailFailed).toBe(false);
+      expect(mails.filter((m) => m.to === "a@b.de")).toHaveLength(1);
+    });
+    it(`HubSpot scheitert UND interne Mail ${intern}: 503, KEINE Bestätigung`, async () => {
+      aufgabeStatus = 500;
+      internFehler = intern;
+      const res = await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+      expect(res.status).toBe(503);
+      expect((await res.json()).error).toContain("info@comms-connect.de");
+      expect(mails.filter((m) => m.to === "a@b.de")).toHaveLength(0);
+    });
+  }
+
+  it("HubSpot scheitert, interne Mail ok: erfasst, Betreff markiert, Bestätigung geht raus", async () => {
+    aufgabeStatus = 403;
+    const res = await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+    expect(res.status).toBe(200);
+    expect(mails[0].subject).toContain("HubSpot-Aufgabe FEHLGESCHLAGEN");
+    expect(mails.map((m) => m.to)).toEqual(["intern@case.test", "a@b.de"]);
+  });
+
+  it("ohne HubSpot- und Resend-Schlüssel: 503, nichts bestätigt", async () => {
+    vi.stubEnv("HUBSPOT_API_TOKEN", "");
+    vi.stubEnv("RESEND_API_KEY", "");
+    try {
+      const res = await widerruf.POST(post("/api/widerruf", { name: "Max Muster", email: "a@b.de", _t: 5000 }));
+      expect(res.status).toBe(503);
+      expect(mails).toHaveLength(0);
+    } finally {
+      vi.stubEnv("HUBSPOT_API_TOKEN", "pat-test");
+      vi.stubEnv("RESEND_API_KEY", "re_test");
+    }
   });
 });
 

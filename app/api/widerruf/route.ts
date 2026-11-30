@@ -129,21 +129,51 @@ export async function POST(req: Request) {
       `Angaben aus dem öffentlichen Formular, ungeprüft.`,
     ].join('\n');
 
-    // 1) Dauerhafter interner Nachweis (best effort — Mailbestätigung ist die Pflicht).
+    // 1) Dauerhafter interner Nachweis, BEVOR der Verbraucher eine Bestaetigung bekommt:
+    //    HubSpot-Aufgabe und interne Mail. Gelingt keiner der beiden Wege, wird nichts
+    //    bestaetigt (503 mit Verweis auf den formlosen E-Mail-Widerruf), damit kein Widerruf
+    //    "bestaetigt" und trotzdem verloren ist.
+    let inHubspot = false;
     const hubspotToken = process.env.HUBSPOT_API_TOKEN;
     if (hubspotToken) {
       try {
         await hubspotAufgabe(hubspotToken, `Widerruf ${data.ref} (case-connect.de)`, intern);
+        inHubspot = true;
       } catch (err) {
-        console.error('Widerruf HubSpot record failed (continuing):', err instanceof Error ? err.message : 'unbekannt');
+        console.error('Widerruf HubSpot record failed:', err instanceof Error ? err.message : 'unbekannt');
       }
+    }
+    const resendKey = process.env.RESEND_API_KEY;
+    const resend = resendKey ? new Resend(resendKey) : null;
+    let intern_gemeldet = false;
+    if (resend) {
+      try {
+        const r = await resend.emails.send({
+          from: FROM,
+          to: NOTIFY,
+          subject: `Neuer Widerruf ${data.ref} – case-connect.de${inHubspot ? '' : ' (HubSpot-Aufgabe FEHLGESCHLAGEN)'}`,
+          text: intern,
+        });
+        intern_gemeldet = !r?.error;
+        if (r?.error) console.error('Widerruf notify mail rejected by Resend');
+      } catch (err) {
+        console.error('Widerruf notify mail failed:', err instanceof Error ? err.message : 'unbekannt');
+      }
+    }
+    if (!inHubspot && !intern_gemeldet) {
+      return NextResponse.json(
+        {
+          error:
+            'Ihr Widerruf konnte gerade nicht erfasst werden. Bitte widerrufen Sie formlos per E-Mail an info@comms-connect.de.',
+        },
+        { status: 503 }
+      );
     }
 
     // 2) Eingangsbestätigung auf dauerhaftem Datenträger an den Verbraucher.
     //    Nur feste Texte, Vorgangsnummer und Eingangszeitpunkt.
-    const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey) {
-      const resend = new Resend(resendKey);
+    let bestaetigt = false;
+    if (resend) {
       const bestaetigung = [
         `Guten Tag,`,
         ``,
@@ -162,8 +192,6 @@ export async function POST(req: Request) {
         `Comms Connect GmbH`,
         `Tal 30, 80331 München`,
       ].join('\n');
-
-      let bestaetigt = false;
       try {
         const an = await resend.emails.send({
           from: FROM,
@@ -172,26 +200,15 @@ export async function POST(req: Request) {
           text: bestaetigung,
         });
         bestaetigt = !an?.error;
+        if (an?.error) console.error('Widerruf confirmation mail rejected by Resend');
       } catch (err) {
         console.error('Widerruf confirmation mail failed:', err instanceof Error ? err.message : 'unbekannt');
       }
-      // Interne Meldung immer, auch wenn die Bestätigung scheiterte.
-      try {
-        await resend.emails.send({
-          from: FROM,
-          to: NOTIFY,
-          subject: `Neuer Widerruf ${data.ref} – case-connect.de${bestaetigt ? '' : ' (Bestätigung an Absender FEHLGESCHLAGEN)'}`,
-          text: intern,
-        });
-      } catch (err) {
-        console.error('Widerruf notify mail failed:', err instanceof Error ? err.message : 'unbekannt');
-      }
-      // Bestätigungs-Mail fehlgeschlagen: Nutzer bekommt trotzdem ok + Vorgangsnummer
-      // und den Hinweis auf den formlosen E-Mail-Weg.
-      return NextResponse.json({ ok: true, ref: data.ref, mailFailed: !bestaetigt });
     }
 
-    return NextResponse.json({ ok: true, ref: data.ref, mailFailed: !resendKey });
+    // Erfasst ist der Widerruf; scheiterte nur die Bestaetigung, sieht der Nutzer die
+    // Vorgangsnummer und den Hinweis auf den formlosen E-Mail-Weg (mailFailed).
+    return NextResponse.json({ ok: true, ref: data.ref, mailFailed: !bestaetigt });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Unbekannter Fehler';
     console.error('Widerruf error:', msg);
