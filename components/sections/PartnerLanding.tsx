@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send, Handshake, Repeat, PackageCheck, Headset, ArrowRight } from 'lucide-react';
 import { track } from '@/lib/consent/tags';
 
@@ -60,6 +60,11 @@ export default function PartnerLanding() {
     website: '', // honeypot
   });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  // Mindestzeit gegen Bots: das Formular schickt mit, wie lange es schon angezeigt wird.
+  const angezeigtAb = useRef<number | null>(null);
+  useEffect(() => {
+    angezeigtAb.current = Date.now();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,7 +73,7 @@ export default function PartnerLanding() {
       const res = await fetch('/api/partner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, _t: angezeigtAb.current === null ? 0 : Date.now() - angezeigtAb.current }),
       });
       if (res.ok) {
         setStatus('sent');

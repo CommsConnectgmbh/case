@@ -6,7 +6,7 @@
  * mit Vorgangsnummer. Design: cyan/glass im case-connect-Stil.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Result =
   | { ok: true; ref: string; mailFailed?: boolean }
@@ -15,6 +15,11 @@ type Result =
 export default function WiderrufForm() {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  // Mindestzeit gegen Bots: das Formular schickt mit, wie lange es schon angezeigt wird.
+  const angezeigtAb = useRef<number | null>(null);
+  useEffect(() => {
+    angezeigtAb.current = Date.now();
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,6 +35,7 @@ export default function WiderrufForm() {
       contractDate: fd.get('contractDate'),
       reason: fd.get('reason'),
       company: fd.get('company'), // Honeypot
+      _t: angezeigtAb.current === null ? 0 : Date.now() - angezeigtAb.current,
     };
 
     try {

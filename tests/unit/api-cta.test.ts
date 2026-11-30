@@ -19,6 +19,12 @@ vi.mock("@/lib/stripe", () => ({ stripe: { checkout: { sessions: { create } } } 
 vi.stubEnv("HUBSPOT_API_TOKEN", "");
 vi.stubEnv("STRIPE_PRICE_5G_STANDARD", "price_test");
 
+// Drossel abgeklemmt (eigene Tests in formular-sicherheit.test.ts).
+vi.mock("@/lib/formular-drossel", async (orig) => {
+  const mod = await orig<typeof import("@/lib/formular-drossel")>();
+  return { ...mod, formularDrossel: async () => "ok" };
+});
+
 const checkout = await import("@/app/api/checkout/route");
 const contact = await import("@/app/api/contact/route");
 const partner = await import("@/app/api/partner/route");
@@ -36,7 +42,7 @@ function post(url: string, body: unknown) {
   return new Request(`https://case-connect.de${url}`, {
     method: "POST",
     headers: { ...HEADERS, "x-forwarded-for": `10.0.0.${ip}` },
-    body: JSON.stringify(body),
+    body: JSON.stringify(url === "/api/checkout" ? body : { _t: 5000, ...(body as object) }),
   });
 }
 
