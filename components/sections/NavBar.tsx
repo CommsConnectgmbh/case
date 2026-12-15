@@ -46,20 +46,17 @@ export default function NavBar() {
   ];
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, delay: 1 }}
+    <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled ? 'bg-bg/70 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center">
-          <Image src="/images/logo.png" alt="Comms Connect" width={120} height={30} className="h-6 w-auto" />
+          <Image src="/images/logo.png" alt="Case Connect" width={120} height={30} className="h-6 w-auto" />
         </Link>
 
-        <div className="hidden md:flex items-center gap-8 text-[13px] text-muted/80">
+        <div className="hidden xl:flex items-center gap-8 text-[13px] text-muted/80">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-white transition-colors duration-300">
               {l.label}
@@ -111,8 +108,9 @@ export default function NavBar() {
           <LanguageSwitcher />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 text-muted"
+            className="xl:hidden p-2 text-muted"
             aria-label="Menu"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -125,7 +123,7 @@ export default function NavBar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-bg/95 backdrop-blur-xl border-t border-white/5 overflow-hidden"
+            className="xl:hidden bg-bg/95 backdrop-blur-xl border-t border-white/5 overflow-hidden"
           >
             <div className="px-6 py-4 space-y-3">
               {links.map((l) => (
@@ -149,6 +147,6 @@ export default function NavBar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   );
 }

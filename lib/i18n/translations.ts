@@ -16,7 +16,9 @@ export interface Translations {
     subline: string;
     ctaBuy: string;
     ctaMore: string;
-    eyebrow?: string;
+    eyebrow: string;
+    imageAlt: string;
+    film: string;
     subhead?: string;
     ctaDemo?: string;
     ctaDatasheet?: string;
@@ -167,9 +169,11 @@ export const translations: Record<Language, Translations> = {
         'Das portable Enterprise-5G-Netzwerk. Einstecken. Einschalten. Online.',
       ctaBuy: 'Jetzt kaufen',
       ctaMore: 'Mehr erfahren',
-      eyebrow: '5G Industrie-Konnektivität · Plug & Play',
+      eyebrow: 'Mobiler 5G-Koffer',
+      imageAlt: 'Geöffneter 5G-Koffer mit Antenne im Deckel und Bedienfeld unten. Zur Produktgalerie.',
+      film: 'Film ansehen',
       subhead:
-        'Industrial-Internet im robusten PARAT-Systemkoffer. 5G mit LTE-Rückfall, Dual-SIM und drei Stromquellen. Vorkonfiguriert geliefert.',
+        'WLAN für Baustellen und Events. Der 5G-Koffer läuft mit Netzstrom, Werkzeugakku oder 12 V aus dem Fahrzeug.',
       ctaDemo: 'Live-Demo anfragen',
       ctaDatasheet: 'Datenblatt',
       statPower: '3',
@@ -411,9 +415,11 @@ export const translations: Record<Language, Translations> = {
         'The portable enterprise 5G network. Plug in. Power on. Online.',
       ctaBuy: 'Buy now',
       ctaMore: 'Learn more',
-      eyebrow: '5G Industrial Connectivity · Plug & Play',
+      eyebrow: 'Portable 5G case',
+      imageAlt: 'Open 5G case with the antenna in the lid and the control panel below. View product gallery.',
+      film: 'Watch the film',
       subhead:
-        'Industrial internet in a rugged PARAT system case. 5G with LTE fallback, dual SIM and three power sources. Delivered pre-configured.',
+        'Bring Wi-Fi to a construction site or event with a preconfigured 5G case. Power it from a wall outlet, a power tool battery or a 12 V vehicle socket.',
       ctaDemo: 'Request live demo',
       ctaDatasheet: 'Datasheet',
       statPower: '3',
@@ -655,9 +661,11 @@ export const translations: Record<Language, Translations> = {
         'Le réseau 5G portable professionnel. Brancher. Allumer. En ligne.',
       ctaBuy: 'Acheter maintenant',
       ctaMore: 'En savoir plus',
-      eyebrow: 'Connectivité 5G industrielle · Plug & Play',
+      eyebrow: 'Valise 5G mobile',
+      imageAlt: 'Valise 5G ouverte, avec antenne dans le couvercle et panneau de commande en dessous. Voir la galerie.',
+      film: 'Voir le film',
       subhead:
-        "Internet industriel dans une valise système PARAT robuste. 5G avec repli LTE, double SIM et trois sources d'alimentation. Livré préconfiguré.",
+        'Cette valise 5G préconfigurée fournit le Wi-Fi sur vos chantiers et vos événements. Elle fonctionne sur secteur, sur batterie d’outil ou sur prise 12 V de véhicule.',
       ctaDemo: 'Demander une démo',
       ctaDatasheet: 'Fiche technique',
       statPower: '3',
@@ -899,9 +907,11 @@ export const translations: Record<Language, Translations> = {
         'La red 5G portátil empresarial. Enchufar. Encender. En línea.',
       ctaBuy: 'Comprar ahora',
       ctaMore: 'Más información',
-      eyebrow: 'Conectividad 5G industrial · Plug & Play',
+      eyebrow: 'Maletín 5G portátil',
+      imageAlt: 'Maletín 5G abierto con antena en la tapa y panel de control debajo. Ver la galería.',
+      film: 'Ver el vídeo',
       subhead:
-        'Internet industrial en un robusto maletín de sistema PARAT. 5G con respaldo LTE, doble SIM y tres fuentes de alimentación. Se entrega preconfigurado.',
+        'Este maletín 5G preconfigurado lleva wifi a obras y eventos. Funciona con un enchufe de red, una batería de herramienta o una toma de 12 V del vehículo.',
       ctaDemo: 'Solicitar demo',
       ctaDatasheet: 'Ficha técnica',
       statPower: '3',
@@ -1143,9 +1153,11 @@ export const translations: Record<Language, Translations> = {
         'La rete 5G portatile aziendale. Collegare. Accendere. Online.',
       ctaBuy: 'Acquista ora',
       ctaMore: 'Scopri di più',
-      eyebrow: 'Connettività 5G industriale · Plug & Play',
+      eyebrow: 'Valigia 5G portatile',
+      imageAlt: 'Valigia 5G aperta con antenna nel coperchio e pannello di controllo in basso. Apri la galleria.',
+      film: 'Guarda il video',
       subhead:
-        'Internet industriale in una robusta valigia di sistema PARAT. 5G con fallback LTE, doppia SIM e tre fonti di alimentazione. Consegnato preconfigurato.',
+        'Questa valigia 5G preconfigurata porta il Wi-Fi nei cantieri e agli eventi. Funziona con la corrente di rete, la batteria di un elettroutensile o la presa a 12 V del veicolo.',
       ctaDemo: 'Richiedi demo',
       ctaDatasheet: 'Scheda tecnica',
       statPower: '3',
