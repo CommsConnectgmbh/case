@@ -7,7 +7,9 @@
 //   ohne IDs:  null Fremd-Requests, bisheriger Hinweis-Banner unveraendert,
 //              Middleware schreibt bei Dokument-Navigationen an den Mock
 //              (Body, x-web-hit-token, x-region), bei Assets/API nicht,
-//              Klick-Tuer und gesendetes Kontaktformular als cta;
+//              Klick-Tuer als cta; /api/contact wird im Browser mit Erfolg
+//              beantwortet (die Drossel ist lokal nicht erreichbar und in
+//              tests/unit/formular-sicherheit.test.ts geprueft);
 //              ohne WEB_HIT_TOKEN gar kein Messaufruf.
 //   mit IDs:   Kategorien-Banner, vor Klick null Requests an Google/Meta/
 //              LinkedIn, nach "Alle akzeptieren" sind sie da, nach
@@ -216,8 +218,14 @@ try {
       check(r.status === 302 && r.headers.get("location") === erwartet, `Tuer ${q} -> ${r.headers.get("location")}`);
     }
 
-    // Kontaktformular abschicken (ohne HubSpot-Token: nichts verlaesst den Rechner)
+    // Kontaktformular abschicken (/api/contact im Browser mit Erfolg beantwortet)
     await page.goto(BASE + "/#kontakt", { waitUntil: "networkidle" });
+    let gesendet = null;
+    await page.route(`${BASE}/api/contact`, (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      gesendet = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    });
     await page.fill("#contact-name", "E2E Pruefung");
     await page.fill("#contact-email", "e2e@example.org");
     await page.fill("#kontakt textarea", "FORMULARINHALT");
@@ -226,6 +234,8 @@ try {
       page.locator("#kontakt button[type=submit]").click(),
     ]);
     check(kr.status() === 200, "Kontaktformular gesendet");
+    check(gesendet?.name === "E2E Pruefung" && gesendet?.email === "e2e@example.org" && gesendet?.message === "FORMULARINHALT" && Number(gesendet?._t) > 0, "Formular sendet Name, E-Mail, Nachricht und Mindestzeit an /api/contact");
+    await page.unroute(`${BASE}/api/contact`);
     await warte(1500);
 
     const views = hits.filter((h) => h.body.kind === "view");
@@ -243,7 +253,7 @@ try {
     check(!JSON.stringify(hits).match(/Mozilla|HeadlessChrome|127\.0\.0\.1|::1|e2e@example|FORMULARINHALT|E2E Pruefung/), "kein User-Agent, keine IP, keine Formularinhalte im Body");
     check(ctas.some((c) => c.body.ziel === "shop" && c.body.path === "/start" && c.body.from_path === ARTIKEL), "Tuer-Klick gezaehlt (ziel shop, from_path Artikel)");
     check(ctas.some((c) => c.body.ziel === "demo" && c.body.utm_campaign === "herbst"), "Tuer demo mit UTM gezaehlt");
-    check(ctas.some((c) => c.body.ziel === "kontakt_gesendet" && c.body.path === "/start" && c.body.from_path === "/"), "Kontaktformular gesendet -> cta kontakt_gesendet");
+    check(!ctas.some((c) => c.body.ziel === "kontakt_gesendet"), "Kontaktformular im Browser beantwortet: kein Server-cta kontakt_gesendet (Server-cta in tests/unit/api-cta.test.ts)");
     check(!ctas.some((c) => /evil|proto/.test(String(c.body.ziel))), "unbekanntes Ziel nicht gezaehlt");
     check(!hits.some((h) => h.body.path === "/start" && h.body.kind === "view"), "/start nicht als Seitenaufruf");
     check(!hits.some((h) => /_next|\.png|\.js|\.css|\.xml|\.txt|^\/api/.test(h.body.path)), "keine Assets/API gezaehlt");
@@ -306,10 +316,15 @@ try {
     check(!JSON.stringify(dl).includes("anonymize_ip"), "kein anonymize_ip");
 
     // Kontaktformular -> generate_lead (ohne Inhalte)
+    await page.route(`${BASE}/api/contact`, (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    });
     await page.fill("#contact-name", "E2E Pruefung");
     await page.fill("#contact-email", "e2e@example.org");
     await page.fill("#kontakt textarea", "FORMULARINHALT");
     await Promise.all([page.waitForResponse((r) => r.url().endsWith("/api/contact")), page.locator("#kontakt button[type=submit]").click()]);
+    await page.unroute(`${BASE}/api/contact`);
     await warte(500);
     const ev = await page.evaluate(() => (window.dataLayer || []).map((a) => Array.from(a)).filter((a) => a[0] === "event"));
     check(ev.some((a) => a[1] === "generate_lead"), "Kontaktformular gesendet -> generate_lead");
