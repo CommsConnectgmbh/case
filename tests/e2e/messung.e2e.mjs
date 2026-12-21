@@ -7,11 +7,17 @@
 //   ohne IDs:  null Fremd-Requests, bisheriger Hinweis-Banner unveraendert,
 //              Middleware schreibt bei Dokument-Navigationen an den Mock
 //              (Body, x-web-hit-token, x-region), bei Assets/API nicht,
-//              Klick-Tuer und gesendetes Kontaktformular als cta;
-//              ohne WEB_HIT_TOKEN gar kein Messaufruf.
+//              Klick-Tuer als cta; Kontaktformular trifft die echte Route ohne
+//              FORM_LIMIT_DB_URL -> 503 fail-closed (Anfrage mit name/email/
+//              message und _t >= 3000, Routen-Fehlertext im 503-Body,
+//              Fehlerhinweis auf der Seite) und kein cta kontakt_gesendet
+//              (Erfolgs-cta in tests/unit/api-cta.test.ts); ohne WEB_HIT_TOKEN
+//              gar kein Messaufruf.
 //   mit IDs:   Kategorien-Banner, vor Klick null Requests an Google/Meta/
 //              LinkedIn, nach "Alle akzeptieren" sind sie da, nach
-//              "Nur notwendige" und nach Widerruf keine.
+//              "Nur notwendige" und nach Widerruf keine; Browser-Reaktion auf
+//              erfolgreiches Kontaktformular (generate_lead ohne Inhalte) gegen
+//              einen lokalen 200-Mock per page.route fuer POST /api/contact.
 // Der Messendpunkt ist ein lokaler Mock (WEB_HIT_URL), kein echter Token.
 // Fremd-Scripte werden abgefangen und leer beantwortet: der Request ist
 // sichtbar, verlaesst aber den Rechner nicht.
@@ -35,8 +41,11 @@ const IDS = {
   NEXT_PUBLIC_META_PIXEL_ID: "1234567890123",
   NEXT_PUBLIC_LINKEDIN_PARTNER_ID: "1234567",
 };
-// Keine echten Dienste: ohne diese Werte rufen die API-Routen nichts Fremdes auf.
-const OHNE_DIENSTE = { HUBSPOT_API_TOKEN: "", RESEND_API_KEY: "" };
+// Keine echten Dienste: ohne diese Werte rufen die API-Routen nichts Fremdes auf
+// und nutzen nie eine echte Drossel-Datenbank aus der Umgebung.
+const OHNE_DIENSTE = { HUBSPOT_API_TOKEN: "", RESEND_API_KEY: "", FORM_LIMIT_DB_URL: "" };
+// Wie MINDESTZEIT_MS in lib/formular-drossel.ts.
+const MINDESTZEIT_MS = 3000;
 
 let fehler = 0;
 let ok = 0;
@@ -216,16 +225,54 @@ try {
       check(r.status === 302 && r.headers.get("location") === erwartet, `Tuer ${q} -> ${r.headers.get("location")}`);
     }
 
-    // Kontaktformular abschicken (ohne HubSpot-Token: nichts verlaesst den Rechner)
+    // Kontaktformular gegen die echte Route (kein page.route): ohne FORM_LIMIT_DB_URL
+    // antwortet app/api/contact/route.ts fail-closed mit 503. Die 503 belegt, dass
+    // Honeypot, Mindestzeit (_t >= 3000), Pflichtfelder und E-Mail-Format passiert wurden.
+    // Hinweis: components/sections/Contact.tsx wertet res.json().error nicht aus, sondern
+    // zeigt bei !res.ok fest t.contact.error in [role="alert"]. Deshalb prueft der Test
+    // "Gerade nicht verfügbar" am 503-Antwortbody der Route und den sichtbaren
+    // Fehlerhinweis im DOM getrennt.
     await page.goto(BASE + "/#kontakt", { waitUntil: "networkidle" });
     await page.fill("#contact-name", "E2E Pruefung");
     await page.fill("#contact-email", "e2e@example.org");
     await page.fill("#kontakt textarea", "FORMULARINHALT");
+    await warte(MINDESTZEIT_MS + 200);
     const [kr] = await Promise.all([
-      page.waitForResponse((r) => r.url().endsWith("/api/contact")),
+      page.waitForResponse((r) => r.url().endsWith("/api/contact") && r.request().method() === "POST"),
       page.locator("#kontakt button[type=submit]").click(),
     ]);
-    check(kr.status() === 200, "Kontaktformular gesendet");
+    check(kr.status() === 503, `Kontaktformular ohne Drossel-DB: echte Route antwortet 503 (gesehen: ${kr.status()})`);
+    let kontaktReq = null;
+    try {
+      kontaktReq = kr.request().postDataJSON();
+    } catch {
+      kontaktReq = null;
+    }
+    check(
+      kontaktReq?.name === "E2E Pruefung" &&
+        kontaktReq?.email === "e2e@example.org" &&
+        kontaktReq?.message === "FORMULARINHALT" &&
+        typeof kontaktReq?._t === "number" &&
+        kontaktReq._t >= MINDESTZEIT_MS,
+      `Kontakt-Anfrage enthaelt name, email, message und _t >= ${MINDESTZEIT_MS} (_t=${kontaktReq?._t})`,
+    );
+    let kontaktRes = null;
+    try {
+      kontaktRes = await kr.json();
+    } catch {
+      kontaktRes = null;
+    }
+    check(
+      typeof kontaktRes?.error === "string" && kontaktRes.error.includes("Gerade nicht verfügbar"),
+      `503-Antwortbody der Route enthaelt "Gerade nicht verfügbar" (gesehen: ${JSON.stringify(kontaktRes?.error)})`,
+    );
+    const kontaktFehler = page.locator('#kontakt [role="alert"]');
+    await kontaktFehler.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    const kontaktFehlerText = (await kontaktFehler.count()) > 0 ? ((await kontaktFehler.textContent()) ?? "").trim() : "";
+    check(
+      (await kontaktFehler.isVisible()) && kontaktFehlerText.includes("Fehler beim Senden"),
+      `Kontaktformular zeigt Fehlerhinweis auf der Seite (gesehen: ${JSON.stringify(kontaktFehlerText)})`,
+    );
     await warte(1500);
 
     const views = hits.filter((h) => h.body.kind === "view");
@@ -243,7 +290,8 @@ try {
     check(!JSON.stringify(hits).match(/Mozilla|HeadlessChrome|127\.0\.0\.1|::1|e2e@example|FORMULARINHALT|E2E Pruefung/), "kein User-Agent, keine IP, keine Formularinhalte im Body");
     check(ctas.some((c) => c.body.ziel === "shop" && c.body.path === "/start" && c.body.from_path === ARTIKEL), "Tuer-Klick gezaehlt (ziel shop, from_path Artikel)");
     check(ctas.some((c) => c.body.ziel === "demo" && c.body.utm_campaign === "herbst"), "Tuer demo mit UTM gezaehlt");
-    check(ctas.some((c) => c.body.ziel === "kontakt_gesendet" && c.body.path === "/start" && c.body.from_path === "/"), "Kontaktformular gesendet -> cta kontakt_gesendet");
+    // Bei 503 darf kein Abschluss gezaehlt werden (Erfolgs-cta deckt tests/unit/api-cta.test.ts ab).
+    check(!ctas.some((c) => c.body.ziel === "kontakt_gesendet"), "Kontaktformular 503 -> kein cta kontakt_gesendet gezaehlt");
     check(!ctas.some((c) => /evil|proto/.test(String(c.body.ziel))), "unbekanntes Ziel nicht gezaehlt");
     check(!hits.some((h) => h.body.path === "/start" && h.body.kind === "view"), "/start nicht als Seitenaufruf");
     check(!hits.some((h) => /_next|\.png|\.js|\.css|\.xml|\.txt|^\/api/.test(h.body.path)), "keine Assets/API gezaehlt");
@@ -305,14 +353,31 @@ try {
     check(JSON.stringify(dl.filter((a) => a[0] === "config").map((a) => a[1])) === '["G-TEST000000","AW-1234567890"]', "config GA4 und AW");
     check(!JSON.stringify(dl).includes("anonymize_ip"), "kein anonymize_ip");
 
-    // Kontaktformular -> generate_lead (ohne Inhalte)
-    await page.fill("#contact-name", "E2E Pruefung");
-    await page.fill("#contact-email", "e2e@example.org");
-    await page.fill("#kontakt textarea", "FORMULARINHALT");
-    await Promise.all([page.waitForResponse((r) => r.url().endsWith("/api/contact")), page.locator("#kontakt button[type=submit]").click()]);
+    // Kontaktformular -> generate_lead (ohne Inhalte).
+    // Prueft nur die Reaktion des Browsers auf Erfolg (POST /api/contact per page.route
+    // mit 200 {"ok":true}), nicht die echte API-Route.
+    const contactRouteUrl = `${BASE}/api/contact`;
+    const contactOkHandler = (route) => {
+      if (route.request().method() === "POST") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+      }
+      return route.continue();
+    };
+    await page.route(contactRouteUrl, contactOkHandler);
+    try {
+      await page.fill("#contact-name", "E2E Pruefung");
+      await page.fill("#contact-email", "e2e@example.org");
+      await page.fill("#kontakt textarea", "FORMULARINHALT");
+      await Promise.all([
+        page.waitForResponse((r) => r.url().endsWith("/api/contact") && r.request().method() === "POST"),
+        page.locator("#kontakt button[type=submit]").click(),
+      ]);
+    } finally {
+      await page.unroute(contactRouteUrl, contactOkHandler);
+    }
     await warte(500);
     const ev = await page.evaluate(() => (window.dataLayer || []).map((a) => Array.from(a)).filter((a) => a[0] === "event"));
-    check(ev.some((a) => a[1] === "generate_lead"), "Kontaktformular gesendet -> generate_lead");
+    check(ev.some((a) => a[1] === "generate_lead"), "Kontaktformular (200-Mock) -> generate_lead");
     check(!JSON.stringify(ev).match(/e2e@example|FORMULARINHALT|E2E Pruefung/), "keine Formularinhalte im Ereignis");
 
     // Warenkorb -> Checkout-Knopf -> begin_checkout (Checkout selbst scheitert lokal ohne Stripe)
