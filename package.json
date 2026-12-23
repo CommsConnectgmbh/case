@@ -18,7 +18,7 @@
     "postgres": "^3.4.7",
     "react": "^19",
     "react-dom": "^19",
-    "resend": "^4.8.0",
+    "resend": "^6.51.2",
     "stripe": "^14.25.0",
     "zustand": "^4.5.7"
   },
