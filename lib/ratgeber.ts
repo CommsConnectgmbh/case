@@ -2,6 +2,7 @@
 // Jeder Artikel zielt auf ein Such-Keyword und verlinkt zurück auf den Shop.
 
 export type FAQ = { q: string; a: string };
+// Absätze (p) dürfen Links als [Text](/pfad) oder [Text](https://…) enthalten, siehe lib/absatz-links.ts.
 export type Section = { h2: string; p: string[]; bullets?: string[] };
 export type Article = {
   slug: string;
@@ -14,6 +15,7 @@ export type Article = {
   readingMinutes: number;
   teaser: string;
   lead: string;
+  related: string[]; // Slugs für „Weiterlesen“, thematisch passend
   sections: Section[];
   faq: FAQ[];
 };
@@ -21,155 +23,188 @@ export type Article = {
 export const articles: Article[] = [
   {
     slug: 'mobiles-internet-baustelle',
-    keyword: 'mobiles Internet Baustelle',
-    title: 'Mobiles Internet auf der Baustelle: Die Optionen im Vergleich',
-    metaTitle: 'Mobiles Internet auf der Baustelle — 5 Lösungen im Vergleich',
+    keyword: 'Internet Baustelle',
+    title: 'Internet auf der Baustelle: So kommt WLAN ohne Festnetz in den Container',
+    metaTitle: 'Internet und WLAN auf der Baustelle',
     metaDescription:
-      'Baustelle ohne Netz? Wir vergleichen Festnetz, Campus-Netz, LTE-Stick, Satellit und 5G-Koffer — und zeigen, wann welche Lösung am schnellsten online ist.',
+      'Internet auf der Baustelle ohne Festnetz: Hotspot, 5G-Router, Satellit und Festanschluss im Vergleich. Dazu: WLAN im Baucontainer verteilen und Strom planen.',
     datePublished: '2026-06-04',
-    dateModified: '2026-09-11',
+    dateModified: '2026-12-25',
     readingMinutes: 6,
-    teaser: 'Festnetz, Campus-Netz, LTE-Stick, Satellit oder 5G-Koffer — welche Lösung bringt die Baustelle am schnellsten und zuverlässigsten online?',
-    lead: 'Auf einer frischen Baustelle gibt es selten einen Festnetzanschluss — aber Baudokumentation, Maschinensteuerung, Cloud-Pläne und Video-Calls brauchen ein stabiles Netz ab dem ersten Tag. Hier sind die fünf praxistauglichen Optionen und wann sich welche lohnt.',
+    teaser: 'Hotspot, 5G-Koffer, Satellit oder Festanschluss: welche Lösung zu welcher Baustelle passt und wie du das WLAN vor Ort verteilst.',
+    lead: 'Für die meisten Baustellen ohne Festnetz ist ein Router mit SIM-Karte der einfachste Weg ins Internet. Voraussetzung ist Mobilfunkempfang. Fehlt er, bleibt Satellit. Ein Festanschluss lohnt sich bei langen Projekten, wenn er rechtzeitig verfügbar ist.',
+    related: ['outdoor-5g-koffer', 'wie-funktioniert-ein-5g-internetkoffer', '5g-koffer-mieten-oder-kaufen'],
     sections: [
       {
-        h2: '1. Festnetz / DSL-Baustromanschluss',
-        p: [
-          'Der klassische Weg: ein temporärer DSL- oder Glasfaseranschluss über den Bauträger. Technisch stabil, aber in der Praxis oft der langsamste Weg — Vorlaufzeiten von Wochen bis Monaten sind die Regel, und auf abgelegenen oder kurzlebigen Baustellen lohnt sich der Aufwand nicht.',
+        h2: 'Welche Lösung passt zu deiner Baustelle?',
+        p: ['Entscheidend sind Empfang, Bauzeit und die Zahl der Geräte. Diese Übersicht hilft bei der ersten Auswahl:'],
+        bullets: [
+          'Eine Person, kurzer Einsatz: Handy-Hotspot',
+          'Baucontainer mit mehreren Geräten: 5G-Router oder 5G-Koffer',
+          'Kein Mobilfunkempfang: Satellit',
+          'Lange Bauzeit an einem Ort: Festanschluss, bis zur Schaltung mobil überbrücken',
+          'Großes Werksgelände mit eigener IT: privates 5G-Campusnetz',
         ],
-        bullets: ['Gut für: lange Projekte mit fester Bauleitung', 'Schwäche: lange Vorlaufzeit, an einen Ort gebunden'],
       },
       {
-        h2: '2. LTE-Stick oder Handy-Hotspot',
+        h2: 'Handy-Hotspot und LTE-Stick',
         p: [
-          'Die schnellste Notlösung, aber selten eine echte: Ein einzelner Surfstick oder das Smartphone als Hotspot versorgt ein, zwei Geräte über ein paar Meter. Sobald mehrere Leute, Tablets zur Bauabnahme oder eine Kamera dranhängen, bricht es zusammen. Reichweite und gleichzeitige Verbindungen sind das Limit.',
+          'Für einen Laptop und ein paar E-Mails reicht der Hotspot. Sobald Bauleitung, Tablets und Kameras gleichzeitig online sein sollen, wird er unpraktisch: Das Netz verschwindet mit dem Handy, wenn dessen Besitzer die Baustelle verlässt.',
         ],
-        bullets: ['Gut für: Einzelperson, kurzer Einsatz', 'Schwäche: keine Reichweite, wenige Geräte, kein Ausfallschutz'],
       },
       {
-        h2: '3. Privates 5G-Campus-Netz',
+        h2: '5G-Router oder 5G-Koffer',
         p: [
-          'Für Großbaustellen und Industrieareale eine starke, aber schwergewichtige Lösung: ein dediziertes 5G-Netz mit eigener Frequenz. Hohe Leistung und Abdeckung — dafür Planung, Hardware-Investition und Genehmigung. Für die meisten Baustellen überdimensioniert.',
+          'Ein Mobilfunkrouter bleibt vor Ort und versorgt alle Geräte über ein gemeinsames WLAN. Im 5G-Koffer sind Router, Antenne und Stromversorgung bereits verbaut. [So funktioniert ein 5G-Internetkoffer](/ratgeber/wie-funktioniert-ein-5g-internetkoffer).',
+          'Der 5G Case von Case Connect nimmt zwei SIM-Karten auf und wechselt auf die zweite, wenn das erste Netz ausfällt. Er läuft am Stromnetz, am Werkzeugakku oder an der 12-V-Steckdose im Fahrzeug. Akku und Markenadapter gehören nicht zum Lieferumfang.',
+          'Aufgestellt wird er trocken, zum Beispiel im Baucontainer oder im Rohbau unter Dach. Für Regen und feuchte Umgebung ist er nicht geeignet. Worauf du beim Kauf achten solltest, steht unter [Kaufkriterien für Outdoor-5G-Koffer](/ratgeber/outdoor-5g-koffer).',
         ],
-        bullets: ['Gut für: dauerhafte Großareale', 'Schwäche: teuer, planungsintensiv, nicht mobil'],
       },
       {
-        h2: '4. Satelliten-Internet',
+        h2: 'Satelliten-Internet im Funkloch',
         p: [
-          'Dort, wo gar kein Mobilfunk ankommt (Tunnel-Vorfeld, abgelegene Trassen), ist Satellit oft die einzige Option. Mittlerweile schnell und in Minuten aufgebaut — aber abhängig von freier Sicht zum Himmel, wetteranfällig und mit höheren laufenden Kosten als Mobilfunk.',
+          'Satellit hilft dort, wo kein Mobilfunknetz ankommt. Die Antenne braucht freie Sicht zum Himmel und einen festen Platz, an dem weder Kran noch Gerüst im Weg stehen. Prüfe vorher auch die laufenden Kosten des Tarifs.',
         ],
-        bullets: ['Gut für: echte Funklöcher ohne Mobilfunk', 'Schwäche: braucht freie Sicht, teurer im Betrieb'],
       },
       {
-        h2: '5. Mobiler 5G-Koffer',
+        h2: 'Festanschluss und Campusnetz',
         p: [
-          'Der Mittelweg, der für die meisten Baustellen am besten passt: ein robuster Koffer mit Industrie-5G-Router, Panelantenne und Stromversorgung aus Netz, Werkzeugakku oder Kfz. Er kommt vorkonfiguriert und verteilt das Netz per WLAN und über fünf Gigabit-Ports samt 25-m-Netzwerkkabel an viele Geräte gleichzeitig. Dual-SIM heißt: fällt ein Mobilfunknetz aus, wird automatisch umgeschaltet.',
-          'Kein Tiefbau, kein Techniker, keine Wartezeit. Genau dafür ist Case Connect gebaut: ein robuster PARAT-Systemkoffer, akkubetrieben für Standorte ohne Strom. Betrieben wird er in trockener Umgebung, etwa im Baucontainer oder im Rohbau unter Dach, nicht im Regen.',
+          'Ein Festanschluss passt zu langen Projekten mit fester Bauleitung. Frag den Liefertermin früh beim Anbieter an und plane eine mobile Verbindung für die Zeit bis zur Schaltung ein.',
+          'Ein privates 5G-Campusnetz ist etwas für große Areale. Es braucht eigene Frequenzen, Planung und Technik und ist für eine gewöhnliche Baustelle meist zu aufwendig.',
         ],
-        bullets: ['Gut für: nahezu jede Baustelle, sofort und mobil', 'Schwäche: braucht Mobilfunkempfang (sonst Satellit ergänzen)'],
       },
       {
-        h2: 'Fazit: Was passt wann?',
+        h2: 'WLAN auf der Baustelle verteilen',
         p: [
-          'Für die typische Baustelle ohne Festanschluss ist der 5G-Koffer die schnellste verlässliche Lösung: sofort online, mobil, mehrgeräte-tauglich und mit Ausfallschutz. Festnetz lohnt nur bei langen Projekten, Campus-Netze nur bei Großarealen, Satellit nur im echten Funkloch.',
+          'Stell den Router dorthin, wo der Mobilfunkempfang gut ist. Das ist oft ein Platz am Fenster und nicht die Mitte des Containers. Stahlwände und Betondecken schwächen das WLAN, deshalb braucht der zweite Container meist einen eigenen Zugangspunkt.',
+          'Beim 5G Case liegen dafür ein 30 m langes Netzwerkkabel und ein WLAN-Repeater bei. Der Repeater kann das Signal per Funk verlängern oder am Ende des Kabels ein eigenes WLAN aufbauen. Er braucht dort eine Steckdose. Kameras und Drucker lassen sich auch direkt per Kabel an die fünf Netzwerkanschlüsse des Routers hängen.',
+        ],
+        bullets: [
+          'Empfang am geplanten Standort vorher mit dem Handy testen, möglichst in zwei Netzen',
+          'Gäste und Nachunternehmer nicht ins Netz der Bauleitung lassen',
+          'Datenvolumen für Kameras und Planstände einrechnen',
+          'Bei Akkubetrieb Ersatzakkus bereitlegen',
         ],
       },
     ],
     faq: [
-      { q: 'Wie schnell ist mobiles Internet auf der Baustelle einsatzbereit?', a: 'Mit einem 5G-Koffer ohne Vorlauf: aufstellen, Strom anschließen, einschalten, verbinden. Der Router kommt vorkonfiguriert. Ein Festnetzanschluss braucht dagegen Wochen Vorlauf.' },
-      { q: 'Wie viele Geräte kann ein 5G-Koffer versorgen?', a: 'Viele gleichzeitig, per WLAN und über 5 × Gigabit-Ethernet: genug für Bauleitung, Tablets zur Dokumentation, Kameras und Maschinensteuerung.' },
-      { q: 'Funktioniert das auch ohne Stromanschluss?', a: 'Ja. Case Connect lässt sich akkubetrieben einsetzen, auch dort, wo noch kein Baustrom liegt.' },
+      { q: 'Wie bekomme ich Internet auf eine Baustelle ohne Festnetz?', a: 'Mit einem Router und einer Daten-SIM, sofern Mobilfunkempfang vorhanden ist. Der Router baut im Container ein WLAN auf. Ohne Empfang kommt Satelliten-Internet infrage.' },
+      { q: 'Wie schnell ist ein 5G-Koffer einsatzbereit?', a: 'Der 5G Case kommt vorkonfiguriert. Du setzt die SIM-Karte ein, schließt Strom an, wählst die Stromquelle und verbindest deine Geräte.' },
+      { q: 'Funktioniert Baustellen-WLAN ohne Stromanschluss?', a: 'Ja. Der 5G Case läuft auch am Werkzeugakku oder an der 12-V-Steckdose im Fahrzeug. Wie lange ein Akku reicht, hängt von seiner Größe und der Last ab.' },
+      { q: 'Wie weit reicht das WLAN auf der Baustelle?', a: 'Das hängt von Wänden, Containern und Endgeräten ab. Eine pauschale Meterzahl wäre unseriös. Größere Entfernungen überbrückst du per Netzwerkkabel und mit einem weiteren Zugangspunkt.' },
     ],
   },
   {
     slug: '5g-koffer-mieten-oder-kaufen',
-    keyword: '5G Koffer mieten',
-    title: '5G-Koffer mieten oder kaufen? Wann sich was rechnet',
-    metaTitle: '5G-Koffer mieten oder kaufen — wann sich was lohnt',
+    keyword: '5G-Koffer kaufen',
+    title: '5G-Koffer mieten oder kaufen?',
+    metaTitle: '5G-Koffer mieten oder kaufen?',
     metaDescription:
-      'Lohnt sich ein 5G-Koffer zur Miete oder zum Kauf? Wir vergleichen beide Wege nach Einsatzdauer, Häufigkeit und Kosten — mit klarer Entscheidungshilfe.',
+      'Der 5G Case von Case Connect ist ein Kaufgerät für 1.999 € netto. Miete gibt es nur optional auf Anfrage. Das solltest du vor der Entscheidung klären.',
     datePublished: '2026-06-04',
-    dateModified: '2026-09-11',
-    readingMinutes: 5,
-    teaser: 'Kurzer Einsatz oder Dauerbedarf? Die Faustregel, ab wann sich Kauf gegenüber Miete lohnt.',
-    lead: 'Ob sich Mieten oder Kaufen eines 5G-Koffers lohnt, hängt an drei Fragen: Wie oft brauchst du ihn, wie lange jeweils, und willst du ihn an Kunden weitergeben? Hier ist die Entscheidungshilfe.',
+    dateModified: '2026-12-25',
+    readingMinutes: 2,
+    teaser: 'Der 5G Case ist ein Kaufgerät, Miete gibt es nur optional auf Anfrage. Was du vor der Entscheidung klären solltest.',
+    lead: 'Den 5G Case von Case Connect kaufst du. Miete gibt es nur optional auf Anfrage. Hier liest du, wann der Kauf passt und welche Angaben wir für eine Mietanfrage brauchen.',
+    related: ['wie-funktioniert-ein-5g-internetkoffer', 'mobiles-internet-baustelle', 'wlan-fuer-events'],
     sections: [
       {
-        h2: 'Wann Mieten sinnvoll ist',
+        h2: 'Der 5G Case ist ein Kaufgerät',
         p: [
-          'Miete passt, wenn der Bedarf punktuell ist: ein einzelnes Event, eine kurze Bauphase, ein einmaliger Dreh. Du zahlst nur für den Zeitraum und musst dich nicht um Lagerung, Updates oder SIM-Verträge kümmern.',
-        ],
-        bullets: ['Einmalige oder seltene Einsätze', 'Projekte mit klarem Anfang und Ende', 'Test, bevor man sich für den Kauf entscheidet'],
-      },
-      {
-        h2: 'Wann Kaufen sich rechnet',
-        p: [
-          'Sobald der Koffer mehrmals im Jahr im Einsatz ist, kippt die Rechnung schnell zugunsten des Kaufs — Mietkosten summieren sich, ein gekauftes Gerät steht jederzeit bereit. Für Betriebe mit wiederkehrendem Bedarf (Servicetechnik, Eventtechnik, mehrere Baustellen) ist Kauf meist die günstigere und flexiblere Wahl.',
-        ],
-        bullets: ['Mehrfacher Einsatz pro Jahr', 'Sofortige Verfügbarkeit ohne Buchung', 'Volle Kontrolle über SIM, Konfiguration und Einsatzort'],
-      },
-      {
-        h2: 'Der dritte Weg: weitervermieten',
-        p: [
-          'Für IT-Systemhäuser, Eventausstatter und Geräte-Vermieter ist der Koffer selbst ein Produkt: einmal kaufen, mehrfach an Endkunden vermieten. Dann amortisiert sich der Kauf über die Mieteinnahmen — und du baust ein wiederkehrendes Geschäft auf.',
+          'Der 5G Case Standard kostet 1.999 € netto und kommt vorkonfiguriert. Nach dem Kauf gehört er dir, ohne Mindestlaufzeit für das Gerät. SIM-Karten und Mobilfunktarif wählst du selbst. Akku und Markenadapter sind nicht im Lieferumfang.',
         ],
       },
       {
-        h2: 'Case Connect: kaufen ab Lager',
+        h2: 'Wann der Kauf passt',
+        p: ['Ein eigener Koffer steht bereit, wenn du ihn brauchst. Das hilft vor allem in diesen Fällen:'],
+        bullets: [
+          'Du bist regelmäßig auf wechselnden Baustellen oder Veranstaltungen',
+          'Du willst für einen Internet-Ausfall vorbereitet sein',
+          'Du willst SIM-Karten und Einstellungen selbst verwalten',
+        ],
+      },
+      {
+        h2: 'Miete nur optional auf Anfrage',
         p: [
-          'Case Connect ist als Kaufgerät ausgelegt: der 5G Case Standard, sofort lieferbar, ohne Mindestlaufzeit. Wer wiederverkaufen oder selbst vermieten möchte, findet im Partnerprogramm passende Konditionen.',
+          'Brauchst du den Koffer nur für einen einzelnen Einsatz, frag über das [Kontaktformular](/#kontakt) nach einer Miete. Ob sie möglich ist, klären wir für jede Anfrage einzeln. Diese Angaben helfen uns:',
+        ],
+        bullets: ['Zeitraum und Einsatzort', 'Anzahl der Koffer', 'Zahl der Geräte, die online sein sollen'],
+      },
+      {
+        h2: 'Gekaufte Koffer weitervermieten',
+        p: [
+          'Systemhäuser, Eventausstatter und Gerätevermieter können gekaufte Koffer an eigene Kunden vermieten. Wie die Zusammenarbeit mit uns aussieht, steht im [Partnerprogramm](/partner).',
         ],
       },
     ],
     faq: [
-      { q: 'Ab wann lohnt sich der Kauf gegenüber der Miete?', a: 'Als Faustregel: sobald der Koffer mehr als zwei- bis dreimal im Jahr gebraucht wird, ist Kauf in der Regel günstiger als wiederholte Miete.' },
-      { q: 'Kann ich einen gekauften Koffer selbst weitervermieten?', a: 'Ja — das ist ein gängiges Modell für Systemhäuser und Vermieter. Über das Partnerprogramm gibt es dafür eigene Konditionen.' },
-      { q: 'Gibt es eine Mindestlaufzeit beim Kauf?', a: 'Nein. Der Koffer wird gekauft und gehört dir — ohne Vertragsbindung oder laufende Gebühren für das Gerät.' },
+      { q: 'Kann ich den 5G Case mieten?', a: 'Der 5G Case ist ein Kaufgerät. Miete gibt es nur optional auf Anfrage.' },
+      { q: 'Kann ich einen gekauften Koffer selbst weitervermieten?', a: 'Ja. Für Systemhäuser und Vermieter gibt es dazu das Partnerprogramm.' },
+      { q: 'Gibt es eine Mindestlaufzeit beim Kauf?', a: 'Nein. Der Koffer gehört dir nach dem Kauf. Für das Gerät fallen keine laufenden Gebühren an.' },
     ],
   },
   {
     slug: 'wlan-fuer-events',
-    keyword: 'WLAN für Events',
-    title: 'WLAN für Events ohne Festanschluss: in Minuten ein stabiles Gäste-Netz',
-    metaTitle: 'WLAN für Events — stabiles Gäste-Netz ohne Festanschluss',
+    keyword: 'Event-WLAN',
+    title: 'Event-WLAN ohne Festanschluss: Netz für Veranstaltungen richtig planen',
+    metaTitle: 'Event-WLAN ohne Festanschluss planen',
     metaDescription:
-      'WLAN für Messe, Konferenz oder Open-Air ohne Festanschluss aufbauen: So planst du Kapazität, Reichweite und Ausfallschutz mit einem mobilen 5G-Koffer.',
+      'WLAN für Veranstaltungen ohne Festanschluss: Was ein 5G-Koffer leisten kann, wo er an Grenzen stößt und wie du Kasse, Einlass, Livestream und Gäste trennst.',
     datePublished: '2026-06-04',
-    dateModified: '2026-09-15',
-    readingMinutes: 5,
-    teaser: 'Gäste-WLAN, Ticketing, Kartenzahlung, Livestream — wie du ein Event-Netz aufsetzt, das auch bei voller Halle hält.',
-    lead: 'Auf Events entscheidet das Netz über Ticketing, Kartenzahlung, Gäste-WLAN und Livestream — und genau dann ist das öffentliche Mobilfunknetz oft überlastet. So baust du ein eigenes, stabiles Netz ohne Festanschluss auf.',
+    dateModified: '2026-12-25',
+    readingMinutes: 6,
+    teaser: 'Kasse, Einlass, Livestream und Gäste: wie du das Netz für deine Veranstaltung planst und wann ein 5G-Koffer dafür reicht.',
+    lead: 'Ein 5G-Koffer bringt Kasse, Einlass und Produktion auch ohne Festanschluss online. Für Hunderte Gäste im WLAN reicht eine einzelne Mobilfunkverbindung dagegen oft nicht. Kläre deshalb zuerst, welche Anwendungen laufen müssen und wer das Netz benutzt.',
+    related: ['internet-fuer-messestand', '5g-koffer-mieten-oder-kaufen', 'internet-am-filmset'],
     sections: [
       {
-        h2: 'Das Problem: geteiltes Netz bricht zusammen',
-        p: [
-          'Bei einer vollen Halle hängen hunderte Besucher am selben Mobilfunkmast. Genau in dem Moment soll dein Kassensystem buchen und der Stream laufen. Ein eigenes Netz entkoppelt deine kritischen Anwendungen vom überlasteten Publikumsnetz.',
+        h2: 'Was dein Event-WLAN leisten muss',
+        p: ['Schreib alle Anwendungen auf und ordne sie nach Wichtigkeit. Kartenzahlung und Ticket-Scan brauchen wenig Daten, dürfen aber nicht ausfallen. Ein Livestream braucht dauerhaft Upload. Gäste-WLAN kann beides ausbremsen.'],
+        bullets: [
+          'Zuerst absichern: Kasse, Einlass und Kommunikation im Team',
+          'Eigene Verbindung einplanen: Livestream und große Uploads',
+          'Getrennt halten: WLAN für Gäste',
         ],
       },
       {
-        h2: 'Kapazität richtig planen',
+        h2: 'Volle Funkzelle: die Grenze jeder mobilen Lösung',
         p: [
-          'Trenne, was wirklich Bandbreite braucht (Streaming, Uploads) von dem, was nur stabil sein muss (Kasse, Ticket-Scan). Plane lieber einen Koffer als zentrale Insel für die Kernsysteme und ein separates Gäste-WLAN, statt alles in einen Topf zu werfen.',
-        ],
-        bullets: ['Kernsysteme (Kasse, Ticketing) zuerst absichern', 'Gäste-WLAN getrennt halten', 'Bei großen Flächen mehrere Koffer als Zellen verteilen'],
-      },
-      {
-        h2: 'Reichweite & Aufbau',
-        p: [
-          'Ein 5G-Koffer liefert Dual-Band-WLAN direkt am Standort. Wie weit das WLAN reicht, hängt von Halle, Bebauung und Publikum ab. Für viele Setups reicht ein einziger Koffer als zentrale Quelle, von der aus per LAN weiterverteilt wird: Der 5G Case hat 5 × Gigabit-Ethernet und ein 30 m langes Netzwerkkabel im Lieferumfang. Für die letzte Strecke liegt ein Cudy RE3000 Wi-Fi-6-Mesh-Repeater bei, der wahlweise drahtlos verlängert oder per Kabel als Access Point am Zielort hängt. Kein Techniker, kein Kabelgraben.',
+          'Auch ein 5G-Koffer nutzt das öffentliche Mobilfunknetz. Sind viele Besucher in derselben Funkzelle, teilt er sich deren Kapazität. Eine gute Antenne und zwei SIM-Karten helfen, garantieren aber keine Bandbreite.',
+          'Miss Empfang und Upload deshalb am Veranstaltungsort, möglichst in mehreren Netzen und bei ähnlichem Andrang. Hängt die Veranstaltung am Livestream, frag beim Betreiber der Halle zusätzlich nach einer Leitung.',
         ],
       },
       {
-        h2: 'Ausfallschutz per Dual-SIM',
+        h2: 'WLAN auf der Fläche verteilen',
         p: [
-          'Auf einem Event gibt es keinen zweiten Versuch. Ein Koffer mit Dual-SIM und automatischem Failover nimmt SIM-Karten zweier Anbieter auf: fällt ein Netz aus, wechselt der Router auf die zweite SIM. Genau das macht den Unterschied zwischen „lief" und „stand still".',
+          'Stell den Koffer an einen trockenen Platz mit gutem Empfang und führe das Netz von dort weiter. Der 5G Case hat fünf Netzwerkanschlüsse. Ein 30 m langes Netzwerkkabel und ein WLAN-Repeater liegen bei. Kassen und Streaming-Technik schließt du am besten per Kabel an.',
+          'Bei Open-Air-Veranstaltungen gehört der Koffer ins Fahrzeug, in den Container oder unter ein dichtes Dach. Er darf nicht bei Regen oder in feuchter Umgebung laufen.',
+        ],
+        bullets: ['Laufwege für Kabel festlegen und sichern', 'WLAN dort testen, wo Kasse und Einlass stehen', 'Auf großen Flächen mehrere Zugangspunkte einplanen'],
+      },
+      {
+        h2: 'Ausfall einplanen',
+        p: [
+          'Der 5G Case nimmt SIM-Karten von zwei Anbietern auf. Fällt ein Netz aus, wechselt der Router auf das andere. Teste diesen Wechsel vor dem Einlass und kläre, wie Kasse und Ticket-Scan ohne Internet weiterlaufen.',
+        ],
+      },
+      {
+        h2: 'Kaufen oder einen Dienstleister beauftragen?',
+        p: [
+          'Der 5G Case ist ein Kaufgerät und passt zu dir, wenn du regelmäßig Veranstaltungen ausstattest. Miete gibt es nur optional auf Anfrage, mehr dazu unter [5G-Koffer mieten oder kaufen](/ratgeber/5g-koffer-mieten-oder-kaufen). Den Kaufpreis findest du in den [häufigen Fragen](/#faq).',
+          'Brauchst du WLAN für viele Hundert Gäste, ist ein Dienstleister mit eigener Netzplanung die bessere Adresse. Der 5G-Koffer kann dann Kasse und Produktion unabhängig vom Gäste-WLAN versorgen.',
+        ],
+      },
+      {
+        h2: 'Sonderfall Messe',
+        p: [
+          'Auf Messen gelten eigene Regeln für WLAN am Stand. Manche Veranstalter verlangen eine Anmeldung oder untersagen eigene Hotspots. Lies dazu vor der Buchung den Ratgeber [Internet am Messestand](/ratgeber/internet-fuer-messestand).',
         ],
       },
     ],
     faq: [
-      { q: 'Reicht ein Koffer für ein ganzes Event?', a: 'Für viele kleine bis mittlere Events ja — ein Koffer als zentrale Quelle, von dort per LAN/WLAN verteilt. Bei großen Flächen verteilt man mehrere Koffer als Zellen.' },
-      { q: 'Wie schütze ich Kasse und Ticketing vor Ausfall?', a: 'Über Dual-SIM mit automatischem Failover: Fällt ein Netz aus, wechselt der Router auf die zweite SIM. Kernsysteme sollten in einem eigenen Netz vom Gäste-WLAN getrennt laufen.' },
-      { q: 'Brauche ich für das Event-WLAN einen Festanschluss?', a: 'Nein. Der 5G-Koffer ist die Internetquelle selbst — er braucht nur Mobilfunkempfang und Strom oder Akku.' },
+      { q: 'Reicht ein 5G-Koffer für ein ganzes Event?', a: 'Für Kasse, Einlass und ein kleines Team kann er reichen. Für WLAN mit vielen Hundert Gästen brauchst du mehrere Zugangspunkte und mehr Bandbreite, als eine einzelne Mobilfunkverbindung sicher liefert.' },
+      { q: 'Wie schütze ich Kasse und Ticketing vor Ausfall?', a: 'Trenne sie vom Gäste-WLAN und nutze SIM-Karten von zwei Anbietern. Kläre außerdem, ob Kassen- und Ticketsystem zeitweise offline arbeiten können.' },
+      { q: 'Brauche ich für Event-WLAN einen Festanschluss?', a: 'Nicht unbedingt. Mit gutem Mobilfunkempfang genügt oft ein 5G-Router. Für einen wichtigen Livestream oder sehr viele Gäste ist eine Leitung die sicherere Wahl.' },
     ],
   },
   {
@@ -184,6 +219,7 @@ export const articles: Article[] = [
     readingMinutes: 4,
     teaser: 'Warum eigenes Netz im Außendienst schneller und sicherer ist als das WLAN des Kunden.',
     lead: 'Servicetechniker stehen oft vor verschlossenen Kundennetzen: kein Gastzugang, Firewall, IT nicht erreichbar. Ein eigenes mobiles Netz macht den Außendienst unabhängig — für Diagnose, Fernwartung und Cloud-Zugriff direkt an der Maschine.',
+    related: ['wie-funktioniert-ein-5g-internetkoffer', 'internet-ausfall-ueberbruecken', 'mobiles-internet-baustelle'],
     sections: [
       {
         h2: 'Das Kundennetz ist kein verlässlicher Partner',
@@ -222,6 +258,7 @@ export const articles: Article[] = [
     readingMinutes: 4,
     teaser: 'Daten-Offload, Remote-Review und Streaming vom Set — auch dort, wo keine Leitung liegt.',
     lead: 'Moderne Filmproduktion ist datenintensiv: Dailies hochladen, Remote-Review mit Kunden, Cloud-Backup direkt vom Set. Genau dort, wo gedreht wird, gibt es aber selten eine Leitung. So bleibt die Produktion auch im Nirgendwo angebunden.',
+    related: ['wlan-fuer-events', 'outdoor-5g-koffer', '5g-koffer-mieten-oder-kaufen'],
     sections: [
       {
         h2: 'Upload ist König',
@@ -260,6 +297,7 @@ export const articles: Article[] = [
     readingMinutes: 5,
     teaser: 'Router, Antenne, SIM, Akku — was im Koffer steckt und wie aus Mobilfunk ein stabiles WLAN wird.',
     lead: 'Ein 5G-Internetkoffer klingt komplex, ist im Kern aber einfach: Er empfängt Mobilfunk und verteilt ihn als WLAN und LAN weiter — wie ein WLAN-Router, nur mobil, robust und ohne festen Anschluss. So funktioniert er Schritt für Schritt.',
+    related: ['outdoor-5g-koffer', 'mobiles-internet-baustelle', 'mobiles-wlan-servicetechniker'],
     sections: [
       {
         h2: 'Der Router im Inneren',
@@ -311,6 +349,7 @@ export const articles: Article[] = [
     readingMinutes: 5,
     teaser: 'Die Kaufkriterien für mobiles Internet auf Baustelle und Außenstelle: Schutzart, Strom, Temperatur, Antenne.',
     lead: 'Soll der 5G-Koffer auf der Baustelle, auf dem Event-Gelände oder an einer Außenstelle Netz liefern, entscheiden ein paar Kennwerte über Erfolg oder Frust. Diese Kriterien solltest du vor dem Kauf prüfen, und so ordnet sich der 5G Case von Case Connect ein.',
+    related: ['mobiles-internet-baustelle', 'wie-funktioniert-ein-5g-internetkoffer', 'internet-am-filmset'],
     sections: [
       {
         h2: 'Schutzarten: was die IP-Kennziffern bedeuten',
@@ -362,48 +401,68 @@ export const articles: Article[] = [
   },
   {
     slug: 'internet-fuer-messestand',
-    keyword: 'Internet für Messestand',
-    title: 'Internet für den Messestand: eigenes Netz statt teurem Hallen-WLAN',
-    metaTitle: 'Internet für Messestand — eigenes 5G-Netz statt teurem Hallen-WLAN',
+    keyword: 'Internet Messestand',
+    title: 'Internet am Messestand: Welche WLAN-Regeln gelten und was du mitbringen darfst',
+    metaTitle: 'Internet und WLAN am Messestand',
     metaDescription:
-      'Messe-WLAN vom Veranstalter ist teuer, gedrosselt und unzuverlässig. So bringst du deinen Messestand mit einem eigenen 5G-Netz stabil online — für Demos, Kasse und Streaming.',
+      'Eigenes WLAN am Messestand? Viele Messen verlangen eine Anmeldung, manche verbieten Hotspots. Regeln, Alternativen und Checkliste für Aussteller.',
     datePublished: '2026-07-02',
-    dateModified: '2026-09-11',
+    dateModified: '2026-12-25',
     readingMinutes: 5,
-    teaser: 'Das offizielle Hallen-WLAN ist teuer und bricht am Messetag zusammen, wenn Tausende gleichzeitig funken. Ein eigenes 5G-Netz am Stand macht dich unabhängig.',
-    lead: 'Auf dem Messestand hängt fast alles am Netz: Produkt-Demos, Kartenzahlung, Lead-Erfassung, Video-Wall und der Live-Stream in die Zentrale. Das offizielle Messe-WLAN kostet oft mehrere Hundert Euro pro Tag, ist auf wenige Geräte begrenzt und wird genau dann langsam, wenn die Halle voll ist. Ein eigener 5G-Koffer löst das — ein Netz, das nur dir gehört.',
+    teaser: 'Eigenes WLAN am Stand ist nicht überall erlaubt. Was Messen vorschreiben und wie du Kasse, Demo und Lead-Scanner sicher online bringst.',
+    lead: 'Bevor du einen Hotspot oder 5G-Koffer für den Messestand einplanst, lies die technischen Richtlinien der Messe. Viele Veranstalter regeln eigenes WLAN genau, einzelne untersagen es. Danach entscheidest du zwischen Hallen-WLAN, gebuchter Leitung und eigenem Mobilfunk.',
+    related: ['wlan-fuer-events', '5g-koffer-mieten-oder-kaufen', 'wie-funktioniert-ein-5g-internetkoffer'],
     sections: [
       {
-        h2: 'Warum das offizielle Messe-WLAN so oft enttäuscht',
+        h2: 'Darf ich am Messestand eigenes WLAN betreiben?',
         p: [
-          'Das WLAN des Veranstalters teilen sich Tausende Aussteller und Besucher. Es wird pro Gerät und pro Tag abgerechnet, häufig gedrosselt und ist in Stoßzeiten überlastet. Wer darauf seine Kartenzahlung oder eine Live-Demo aufbaut, riskiert genau im entscheidenden Moment einen Aussetzer.',
+          'Das entscheidet die jeweilige Messe. Die deutschen Messegesellschaften haben dafür einen [gemeinsamen Leitfaden](https://www.messefrankfurt.com/content/dam/messefrankfurt-redaktion/corporate/services/service-documents/wlan-auf-messen.pdf) veröffentlicht. Er verlangt unter anderem:',
         ],
-        bullets: ['Teuer: Tagespauschalen pro Gerät', 'Gedrosselt und in Spitzenzeiten überlastet', 'Kein Einfluss auf Stabilität oder Priorisierung'],
-      },
-      {
-        h2: 'Ein eigenes 5G-Netz am Stand',
-        p: [
-          'Ein 5G-Koffer bringt eine eigene, private Verbindung mit: aufstellen, einschalten, alle Standgeräte verbinden sich per WLAN oder LAN. Das Netz gehört nur deinem Stand — keine Konkurrenz um Bandbreite, keine Tageslimits, keine Gerätezahl-Grenze vom Veranstalter.',
-        ],
-        bullets: ['Vorkonfiguriert geliefert, schnell aufgebaut', 'Dutzende Geräte gleichzeitig: Kasse, Tablets, Displays', 'Dual-SIM mit automatischem Failover'],
-      },
-      {
-        h2: 'Was am Stand damit läuft',
-        p: [
-          'Kartenzahlung und Lead-Scanner brauchen wenig Bandbreite, aber eine stabile Verbindung. Ein eigenes Netz trennt sie vom überlasteten Hallen-WLAN. Für Video-Wall, Cloud-Demos und den Stream in die Zentrale zählt stabiler Upload; wie viel möglich ist, hängt von Netz und Standort ab.',
+        bullets: [
+          'WLAN nur im 2,4-GHz-Bereich, auf Kanal 1, 6 oder 11',
+          'Höchstens -80 dBm Signalstärke an der Standgrenze',
+          'Netzwerkname mit der Standnummer am Anfang oder unsichtbar',
+          'Keine Kanalbündelung',
+          'Andere Sender nur nach Absprache',
         ],
       },
       {
-        h2: 'Mieten für die Messewoche oder kaufen',
+        h2: 'Zwei Beispiele: Hamburg und Freiburg',
         p: [
-          'Wer ein paar Messen im Jahr fährt, mietet den Koffer für die Standtage. Wer regelmäßig ausstellt oder mehrere Teams ausstattet, kauft — dann steht das eigene Messe-Netz jederzeit bereit, ganz ohne wiederkehrende WLAN-Gebühren des Veranstalters.',
+          'Die Hamburg Messe [untersagt Ausstellern eigene Hotspots über Mobilfunkgeräte](https://www.hamburg-messe.de/fileadmin/hmc/pdf/hmc_wlan_uebersicht.pdf) (Stand Mai 2024). Dort gibt es ein kostenloses Basis-WLAN mit 200 MB pro Tag. Das Upgrade mit 1 GB kostet 20 € pro Tag, für Aussteller gibt es weitere Pakete.',
+          'In Freiburg ist eigenes WLAN [anmelde- und genehmigungspflichtig](https://messe.freiburg.de/fileadmin/user_upload/Messe/Info-Center/Downloads/Allgemeine_Informationen/Messe_Freiburg_Richtlinien_Wlan.pdf). Die Messe weist die Kanäle zu und kann störende Netze abschalten.',
+        ],
+      },
+      {
+        h2: 'Hallen-WLAN, Leitung oder Mobilfunk?',
+        p: [
+          'Für E-Mails und einfache Webseiten kann das WLAN der Messe genügen. Brauchst du eine garantierte Bandbreite, empfiehlt der Leitfaden der Messegesellschaften eine Leitung. Bestell sie zusammen mit dem Strom für den Stand.',
+          'Ein eigener Mobilfunkrouter macht dich vom Hallen-WLAN unabhängig, sofern die Messe ihn erlaubt. Er teilt sich die Funkzelle aber mit den Besuchern. Teste den Empfang deshalb vorher und verlass dich bei einer Live-Demo nicht allein darauf.',
+        ],
+      },
+      {
+        h2: 'So setzt du einen 5G-Koffer am Stand ein',
+        p: [
+          'Frag die Messe schriftlich, ob ein Mobilfunkrouter mit oder ohne WLAN zulässig ist. Der 5G Case kann Kasse, Laptop und Display auch per Netzwerkkabel versorgen. Er hat fünf Netzwerkanschlüsse, ein 30 m langes Kabel liegt bei.',
+          'Mit zwei SIM-Karten wechselt der Router bei einem Netzausfall auf den anderen Anbieter. Der 5G Case ist ein Kaufgerät, Miete gibt es nur [optional auf Anfrage](/ratgeber/5g-koffer-mieten-oder-kaufen).',
+        ],
+      },
+      {
+        h2: 'Checkliste vor der Messe',
+        p: ['Diese Punkte solltest du vor dem Aufbau geklärt haben:'],
+        bullets: [
+          'Technische Richtlinien und Anmeldefrist für WLAN geprüft',
+          'Bedarf notiert: Kartenzahlung, Lead-Scanner, Demo, Stream',
+          'Leitung bestellt, wenn die Demo davon abhängt',
+          'Demo zusätzlich als Offline-Version dabei',
+          'Kartenzahlung am Stand vor Messebeginn getestet',
         ],
       },
     ],
     faq: [
-      { q: 'Funktioniert 5G überhaupt zuverlässig in einer vollen Messehalle?', a: 'Das hängt von Netz und Standort ab, ein Empfangstest vor der Messe ist sinnvoll. Mit Dual-SIM und automatischem Failover wechselt der Router auf die zweite SIM, wenn ein Netz ausfällt.' },
-      { q: 'Reicht ein Koffer für einen kompletten Messestand?', a: 'Für die allermeisten Stände ja: Kasse, Tablets, Lead-Scanner, Displays und Stream laufen gleichzeitig über einen Koffer. Bei sehr großen Ständen verteilt man zwei Koffer als Zellen.' },
-      { q: 'Was kostet das im Vergleich zum Veranstalter-WLAN?', a: 'Die Tagespauschalen des Veranstalters summieren sich über mehrere Geräte und Messetage schnell. Ein gemieteter Koffer deckt den ganzen Stand mit einem Gerät ab — meist deutlich günstiger und ohne Limits.' },
+      { q: 'Funktioniert 5G in einer vollen Messehalle?', a: 'Das hängt von Halle, Netz und Andrang ab. Der Koffer teilt sich die Funkzelle mit den Besuchern. Ein Test vor Ort hilft, eine garantierte Bandbreite bietet nur eine Leitung.' },
+      { q: 'Muss ich mein WLAN bei der Messe anmelden?', a: 'Oft ja. Die Messegesellschaften halten Formulare für die Anmeldung eigener Access Points bereit. Einzelne Messen untersagen eigene Hotspots ganz. Maßgeblich sind die Richtlinien deiner Veranstaltung.' },
+      { q: 'Was kostet WLAN auf der Messe?', a: 'Das unterscheidet sich je Messe. In Hamburg ist das Basis-WLAN kostenlos, das Upgrade kostet 20 € pro Tag (Stand Mai 2024). Den aktuellen Preis findest du im Bestellportal deiner Messe.' },
     ],
   },
   {
@@ -414,10 +473,11 @@ export const articles: Article[] = [
     metaDescription:
       'Fällt die Firmenleitung aus, steht der Betrieb: keine Kasse, kein ERP, keine Telefonie. So überbrückst du einen Internet-Ausfall schnell mit einem 5G-Koffer als Backup.',
     datePublished: '2026-07-02',
-    dateModified: '2026-09-11',
+    dateModified: '2026-12-25',
     readingMinutes: 5,
     teaser: 'Ein Bagger kappt das Glasfaserkabel, der Provider hat eine Störung, und die ganze Firma steht. Ein 5G-Koffer als Backup bringt den Betrieb schnell wieder online.',
     lead: 'Moderne Betriebe hängen komplett am Netz: Warenwirtschaft, Kasse, Cloud-Software, VoIP-Telefonie und Kartenzahlung. Fällt die Hauptleitung aus — Bauarbeiten, Provider-Störung, defekter Router — kostet jede Stunde bares Geld. Ein 5G-Koffer als vorbereitetes Backup überbrückt den Ausfall sofort, ohne Technikertermin.',
+    related: ['wie-funktioniert-ein-5g-internetkoffer', 'mobiles-wlan-servicetechniker', '5g-koffer-mieten-oder-kaufen'],
     sections: [
       {
         h2: 'Was ein Internet-Ausfall wirklich kostet',
@@ -442,14 +502,14 @@ export const articles: Article[] = [
       {
         h2: 'Vorbereitet statt überrascht',
         p: [
-          'Der Unterschied zwischen einem teuren Stillstand und einer kurzen Störung ist Vorbereitung. Ein Koffer, der bereit liegt und dessen Bedienung das Team kennt, macht aus einem Ausfall eine Randnotiz. Wer nur selten ein Backup braucht, mietet für die Störungsdauer — wer Ausfallsicherheit dauerhaft will, kauft.',
+          'Der Unterschied zwischen einem teuren Stillstand und einer kurzen Störung ist Vorbereitung. Ein Koffer, der bereit liegt und dessen Bedienung das Team kennt, macht aus einem Ausfall eine Randnotiz.',
         ],
       },
     ],
     faq: [
       { q: 'Wie schnell ist der Koffer im Ausfall einsatzbereit?', a: 'Schnell und ohne Technikertermin: Strom anschließen, einschalten und per LAN an den Router hängen. Der Router im Koffer kommt vorkonfiguriert, die Firmengeräte sind dann wieder über Mobilfunk online.' },
       { q: 'Nutzt bei einem Ausfall die ganze Firma den Koffer oder nur ein Gerät?', a: 'Die ganze Firma. Am Router oder Switch angeschlossen versorgt der Koffer das komplette Netzwerk — Kassen, Rechner, Telefone und WLAN wie gewohnt.' },
-      { q: 'Lohnt sich ein Koffer, wenn selten etwas ausfällt?', a: 'Gerade dann: Ein einziger vermiedener Ausfalltag kostet meist mehr als der Koffer. Wer nur die Störung überbrücken will, mietet ihn für die Ausfalldauer.' },
+      { q: 'Lohnt sich ein Koffer, wenn selten etwas ausfällt?', a: 'Gerade dann: Ein einziger vermiedener Ausfalltag kostet meist mehr als der Koffer.' },
     ],
   },
 ];
