@@ -221,6 +221,7 @@ try {
     await page.fill("#contact-name", "E2E Pruefung");
     await page.fill("#contact-email", "e2e@example.org");
     await page.fill("#kontakt textarea", "FORMULARINHALT");
+    await warte(3200); // Mindestzeit des Formulars (3 s), sonst lehnt die API als Bot ab
     const [kr] = await Promise.all([
       page.waitForResponse((r) => r.url().endsWith("/api/contact")),
       page.locator("#kontakt button[type=submit]").click(),
@@ -309,6 +310,7 @@ try {
     await page.fill("#contact-name", "E2E Pruefung");
     await page.fill("#contact-email", "e2e@example.org");
     await page.fill("#kontakt textarea", "FORMULARINHALT");
+    await warte(3200); // Mindestzeit des Formulars (3 s), sonst lehnt die API als Bot ab
     await Promise.all([page.waitForResponse((r) => r.url().endsWith("/api/contact")), page.locator("#kontakt button[type=submit]").click()]);
     await warte(500);
     const ev = await page.evaluate(() => (window.dataLayer || []).map((a) => Array.from(a)).filter((a) => a[0] === "event"));
