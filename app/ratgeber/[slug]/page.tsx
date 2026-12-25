@@ -8,9 +8,11 @@ import Footer from '@/components/sections/Footer';
 import CartDrawer from '@/components/ui/CartDrawer';
 import FloatingCart from '@/components/ui/FloatingCart';
 import { articles, getArticle } from '@/lib/ratgeber';
+import { zerlegeAbsatz } from '@/lib/absatz-links';
 import { OG_BASIS, OG_IMAGE } from '@/lib/seo';
 
 const SITE = 'https://case-connect.de';
+const LINK = 'text-primary underline underline-offset-4 hover:text-white transition-colors';
 
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
@@ -52,7 +54,7 @@ export default async function ArticlePage({
   if (!a) notFound();
 
   const url = `${SITE}/ratgeber/${a.slug}`;
-  const related = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
+  const related = a.related.map(getArticle).filter((x) => x !== undefined);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -112,7 +114,19 @@ export default async function ArticlePage({
               <h2 className="font-heading text-2xl font-bold mb-4">{s.h2}</h2>
               {s.p.map((para, i) => (
                 <p key={i} className="text-muted/90 leading-relaxed mb-4">
-                  {para}
+                  {zerlegeAbsatz(para).map((teil, k) =>
+                    teil.href === undefined ? (
+                      teil.text
+                    ) : teil.href.startsWith('/') ? (
+                      <Link key={k} href={teil.href} className={LINK}>
+                        {teil.text}
+                      </Link>
+                    ) : (
+                      <a key={k} href={teil.href} className={LINK}>
+                        {teil.text}
+                      </a>
+                    ),
+                  )}
                 </p>
               ))}
               {s.bullets && (
