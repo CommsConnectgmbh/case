@@ -33,7 +33,7 @@ export const FAQS: FaqEntry[] = [
   },
   {
     q: 'Was kostet ein 5G-Koffer und gibt es Miete?',
-    a: 'Kauf: 1.999 € netto (5G Case Standard mit Teltonika RUTX50). Miete startet bei 49 € pro Tag bzw. 690 € pro Monat, inkl. Multi-Carrier-SIMs und Versand. Mietpreise sinken ab 4 Wochen Mietdauer deutlich; Kauf nach Miete ist anrechenbar.',
+    a: 'Der 5G Case Standard mit Teltonika RUTX50 kostet 1.999 € netto. Er ist ein Kaufgerät. Miete gibt es nur optional auf Anfrage.',
   },
   {
     q: 'Kann der Koffer draußen oder bei Regen betrieben werden?',

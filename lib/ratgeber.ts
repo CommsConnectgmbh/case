@@ -96,49 +96,51 @@ export const articles: Article[] = [
   },
   {
     slug: '5g-koffer-mieten-oder-kaufen',
-    keyword: '5G Koffer mieten',
-    title: '5G-Koffer mieten oder kaufen? Wann sich was rechnet',
-    metaTitle: '5G-Koffer mieten oder kaufen — wann sich was lohnt',
+    keyword: '5G-Koffer kaufen',
+    title: '5G-Koffer mieten oder kaufen?',
+    metaTitle: '5G-Koffer mieten oder kaufen?',
     metaDescription:
-      'Lohnt sich ein 5G-Koffer zur Miete oder zum Kauf? Wir vergleichen beide Wege nach Einsatzdauer, Häufigkeit und Kosten — mit klarer Entscheidungshilfe.',
+      'Der 5G Case von Case Connect ist ein Kaufgerät für 1.999 € netto. Miete gibt es nur optional auf Anfrage. Das solltest du vor der Entscheidung klären.',
     datePublished: '2026-06-04',
-    dateModified: '2026-09-11',
-    readingMinutes: 5,
-    teaser: 'Kurzer Einsatz oder Dauerbedarf? Die Faustregel, ab wann sich Kauf gegenüber Miete lohnt.',
-    lead: 'Ob sich Mieten oder Kaufen eines 5G-Koffers lohnt, hängt an drei Fragen: Wie oft brauchst du ihn, wie lange jeweils, und willst du ihn an Kunden weitergeben? Hier ist die Entscheidungshilfe.',
+    dateModified: '2026-12-25',
+    readingMinutes: 2,
+    teaser: 'Der 5G Case ist ein Kaufgerät, Miete gibt es nur optional auf Anfrage. Was du vor der Entscheidung klären solltest.',
+    lead: 'Den 5G Case von Case Connect kaufst du. Miete gibt es nur optional auf Anfrage. Hier liest du, wann der Kauf passt und welche Angaben wir für eine Mietanfrage brauchen.',
     related: ['wie-funktioniert-ein-5g-internetkoffer', 'mobiles-internet-baustelle', 'wlan-fuer-events'],
     sections: [
       {
-        h2: 'Wann Mieten sinnvoll ist',
+        h2: 'Der 5G Case ist ein Kaufgerät',
         p: [
-          'Miete passt, wenn der Bedarf punktuell ist: ein einzelnes Event, eine kurze Bauphase, ein einmaliger Dreh. Du zahlst nur für den Zeitraum und musst dich nicht um Lagerung, Updates oder SIM-Verträge kümmern.',
-        ],
-        bullets: ['Einmalige oder seltene Einsätze', 'Projekte mit klarem Anfang und Ende', 'Test, bevor man sich für den Kauf entscheidet'],
-      },
-      {
-        h2: 'Wann Kaufen sich rechnet',
-        p: [
-          'Sobald der Koffer mehrmals im Jahr im Einsatz ist, kippt die Rechnung schnell zugunsten des Kaufs — Mietkosten summieren sich, ein gekauftes Gerät steht jederzeit bereit. Für Betriebe mit wiederkehrendem Bedarf (Servicetechnik, Eventtechnik, mehrere Baustellen) ist Kauf meist die günstigere und flexiblere Wahl.',
-        ],
-        bullets: ['Mehrfacher Einsatz pro Jahr', 'Sofortige Verfügbarkeit ohne Buchung', 'Volle Kontrolle über SIM, Konfiguration und Einsatzort'],
-      },
-      {
-        h2: 'Der dritte Weg: weitervermieten',
-        p: [
-          'Für IT-Systemhäuser, Eventausstatter und Geräte-Vermieter ist der Koffer selbst ein Produkt: einmal kaufen, mehrfach an Endkunden vermieten. Dann amortisiert sich der Kauf über die Mieteinnahmen — und du baust ein wiederkehrendes Geschäft auf.',
+          'Der 5G Case Standard kostet 1.999 € netto und kommt vorkonfiguriert. Nach dem Kauf gehört er dir, ohne Mindestlaufzeit für das Gerät. SIM-Karten und Mobilfunktarif wählst du selbst. Akku und Markenadapter sind nicht im Lieferumfang.',
         ],
       },
       {
-        h2: 'Case Connect: kaufen ab Lager',
+        h2: 'Wann der Kauf passt',
+        p: ['Ein eigener Koffer steht bereit, wenn du ihn brauchst. Das hilft vor allem in diesen Fällen:'],
+        bullets: [
+          'Du bist regelmäßig auf wechselnden Baustellen oder Veranstaltungen',
+          'Du willst für einen Internet-Ausfall vorbereitet sein',
+          'Du willst SIM-Karten und Einstellungen selbst verwalten',
+        ],
+      },
+      {
+        h2: 'Miete nur optional auf Anfrage',
         p: [
-          'Case Connect ist als Kaufgerät ausgelegt: der 5G Case Standard, sofort lieferbar, ohne Mindestlaufzeit. Wer wiederverkaufen oder selbst vermieten möchte, findet im Partnerprogramm passende Konditionen.',
+          'Brauchst du den Koffer nur für einen einzelnen Einsatz, frag über das [Kontaktformular](/#kontakt) nach einer Miete. Ob sie möglich ist, klären wir für jede Anfrage einzeln. Diese Angaben helfen uns:',
+        ],
+        bullets: ['Zeitraum und Einsatzort', 'Anzahl der Koffer', 'Zahl der Geräte, die online sein sollen'],
+      },
+      {
+        h2: 'Gekaufte Koffer weitervermieten',
+        p: [
+          'Systemhäuser, Eventausstatter und Gerätevermieter können gekaufte Koffer an eigene Kunden vermieten. Wie die Zusammenarbeit mit uns aussieht, steht im [Partnerprogramm](/partner).',
         ],
       },
     ],
     faq: [
-      { q: 'Ab wann lohnt sich der Kauf gegenüber der Miete?', a: 'Als Faustregel: sobald der Koffer mehr als zwei- bis dreimal im Jahr gebraucht wird, ist Kauf in der Regel günstiger als wiederholte Miete.' },
-      { q: 'Kann ich einen gekauften Koffer selbst weitervermieten?', a: 'Ja — das ist ein gängiges Modell für Systemhäuser und Vermieter. Über das Partnerprogramm gibt es dafür eigene Konditionen.' },
-      { q: 'Gibt es eine Mindestlaufzeit beim Kauf?', a: 'Nein. Der Koffer wird gekauft und gehört dir — ohne Vertragsbindung oder laufende Gebühren für das Gerät.' },
+      { q: 'Kann ich den 5G Case mieten?', a: 'Der 5G Case ist ein Kaufgerät. Miete gibt es nur optional auf Anfrage.' },
+      { q: 'Kann ich einen gekauften Koffer selbst weitervermieten?', a: 'Ja. Für Systemhäuser und Vermieter gibt es dazu das Partnerprogramm.' },
+      { q: 'Gibt es eine Mindestlaufzeit beim Kauf?', a: 'Nein. Der Koffer gehört dir nach dem Kauf. Für das Gerät fallen keine laufenden Gebühren an.' },
     ],
   },
   {
@@ -186,9 +188,9 @@ export const articles: Article[] = [
         ],
       },
       {
-        h2: 'Event-WLAN mieten oder kaufen?',
+        h2: 'Kaufen oder einen Dienstleister beauftragen?',
         p: [
-          'Für eine einzelne Veranstaltung liegt Mieten nahe. Wer regelmäßig Veranstaltungen ausstattet, sollte den Kauf durchrechnen. Die Entscheidungshilfe steht unter [5G-Koffer mieten oder kaufen](/ratgeber/5g-koffer-mieten-oder-kaufen), die Preise findest du in den [häufigen Fragen](/#faq).',
+          'Der 5G Case ist ein Kaufgerät und passt zu dir, wenn du regelmäßig Veranstaltungen ausstattest. Miete gibt es nur optional auf Anfrage, mehr dazu unter [5G-Koffer mieten oder kaufen](/ratgeber/5g-koffer-mieten-oder-kaufen). Den Kaufpreis findest du in den [häufigen Fragen](/#faq).',
           'Brauchst du WLAN für viele Hundert Gäste, ist ein Dienstleister mit eigener Netzplanung die bessere Adresse. Der 5G-Koffer kann dann Kasse und Produktion unabhängig vom Gäste-WLAN versorgen.',
         ],
       },
@@ -442,7 +444,7 @@ export const articles: Article[] = [
         h2: 'So setzt du einen 5G-Koffer am Stand ein',
         p: [
           'Frag die Messe schriftlich, ob ein Mobilfunkrouter mit oder ohne WLAN zulässig ist. Der 5G Case kann Kasse, Laptop und Display auch per Netzwerkkabel versorgen. Er hat fünf Netzwerkanschlüsse, ein 30 m langes Kabel liegt bei.',
-          'Mit zwei SIM-Karten wechselt der Router bei einem Netzausfall auf den anderen Anbieter. Ob sich für deine Termine Miete oder Kauf eignet, klärt der Ratgeber [5G-Koffer mieten oder kaufen](/ratgeber/5g-koffer-mieten-oder-kaufen).',
+          'Mit zwei SIM-Karten wechselt der Router bei einem Netzausfall auf den anderen Anbieter. Der 5G Case ist ein Kaufgerät, Miete gibt es nur [optional auf Anfrage](/ratgeber/5g-koffer-mieten-oder-kaufen).',
         ],
       },
       {
@@ -471,7 +473,7 @@ export const articles: Article[] = [
     metaDescription:
       'Fällt die Firmenleitung aus, steht der Betrieb: keine Kasse, kein ERP, keine Telefonie. So überbrückst du einen Internet-Ausfall schnell mit einem 5G-Koffer als Backup.',
     datePublished: '2026-07-02',
-    dateModified: '2026-09-11',
+    dateModified: '2026-12-25',
     readingMinutes: 5,
     teaser: 'Ein Bagger kappt das Glasfaserkabel, der Provider hat eine Störung, und die ganze Firma steht. Ein 5G-Koffer als Backup bringt den Betrieb schnell wieder online.',
     lead: 'Moderne Betriebe hängen komplett am Netz: Warenwirtschaft, Kasse, Cloud-Software, VoIP-Telefonie und Kartenzahlung. Fällt die Hauptleitung aus — Bauarbeiten, Provider-Störung, defekter Router — kostet jede Stunde bares Geld. Ein 5G-Koffer als vorbereitetes Backup überbrückt den Ausfall sofort, ohne Technikertermin.',
@@ -500,14 +502,14 @@ export const articles: Article[] = [
       {
         h2: 'Vorbereitet statt überrascht',
         p: [
-          'Der Unterschied zwischen einem teuren Stillstand und einer kurzen Störung ist Vorbereitung. Ein Koffer, der bereit liegt und dessen Bedienung das Team kennt, macht aus einem Ausfall eine Randnotiz. Wer nur selten ein Backup braucht, mietet für die Störungsdauer — wer Ausfallsicherheit dauerhaft will, kauft.',
+          'Der Unterschied zwischen einem teuren Stillstand und einer kurzen Störung ist Vorbereitung. Ein Koffer, der bereit liegt und dessen Bedienung das Team kennt, macht aus einem Ausfall eine Randnotiz.',
         ],
       },
     ],
     faq: [
       { q: 'Wie schnell ist der Koffer im Ausfall einsatzbereit?', a: 'Schnell und ohne Technikertermin: Strom anschließen, einschalten und per LAN an den Router hängen. Der Router im Koffer kommt vorkonfiguriert, die Firmengeräte sind dann wieder über Mobilfunk online.' },
       { q: 'Nutzt bei einem Ausfall die ganze Firma den Koffer oder nur ein Gerät?', a: 'Die ganze Firma. Am Router oder Switch angeschlossen versorgt der Koffer das komplette Netzwerk — Kassen, Rechner, Telefone und WLAN wie gewohnt.' },
-      { q: 'Lohnt sich ein Koffer, wenn selten etwas ausfällt?', a: 'Gerade dann: Ein einziger vermiedener Ausfalltag kostet meist mehr als der Koffer. Wer nur die Störung überbrücken will, mietet ihn für die Ausfalldauer.' },
+      { q: 'Lohnt sich ein Koffer, wenn selten etwas ausfällt?', a: 'Gerade dann: Ein einziger vermiedener Ausfalltag kostet meist mehr als der Koffer.' },
     ],
   },
 ];

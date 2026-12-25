@@ -28,7 +28,7 @@ describe('Links in Ratgeber-Absätzen', () => {
     for (const a of articles) {
       for (const { href } of absaetze(a).flatMap(zerlegeAbsatz)) {
         if (!href?.startsWith('/')) continue;
-        if (href === '/#faq') continue;
+        if (['/#faq', '/#kontakt', '/partner'].includes(href)) continue;
         expect(slugs.map((s) => `/ratgeber/${s}`), `${a.slug} -> ${href}`).toContain(href);
         expect(href).not.toBe(`/ratgeber/${a.slug}`);
       }

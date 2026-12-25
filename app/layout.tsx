@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   description:
     "Mobiles Internet ohne DSL: Der Case-Connect 5G-Koffer mit Dual-SIM kommt vorkonfiguriert. Für Baustelle, Service und Event. 1.999 € netto.",
   keywords: [
-    "5G Koffer mieten",
     "5G Koffer kaufen",
     "mobiler Internetkoffer",
     "mobiles Internet Baustelle",

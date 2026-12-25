@@ -14,7 +14,7 @@ const SITE = 'https://case-connect.de';
 export const metadata: Metadata = {
   title: 'Ratgeber: 5G-Koffer & mobiles Internet',
   description:
-    'Praxis-Ratgeber rund um den 5G-Koffer: mobiles Internet für Baustelle, Event, Service und Film. Mieten oder kaufen, Technik erklärt, Kaufkriterien.',
+    'Praxis-Ratgeber rund um den 5G-Koffer: mobiles Internet für Baustelle, Event, Service und Film. Mit Kaufkriterien und verständlich erklärter Technik.',
   alternates: { canonical: `${SITE}/ratgeber` },
   openGraph: {
     type: 'website',
@@ -51,7 +51,7 @@ export default function RatgeberHub() {
             5G-Koffer & mobiles Internet — verständlich erklärt
           </h1>
           <p className="text-muted text-lg max-w-2xl mb-12">
-            Wann lohnt sich mieten statt kaufen? Wie funktioniert ein Internetkoffer? Worauf kommt es
+            Wie funktioniert ein Internetkoffer? Wann passt der Kauf? Worauf kommt es
             für Baustelle, Event, Service und Film an? Hier sind die Antworten aus der Praxis.
           </p>
 
