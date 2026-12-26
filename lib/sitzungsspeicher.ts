@@ -28,3 +28,25 @@ export const sitzungsspeicher = createJSONStorage<unknown>(() => ({
     }
   },
 }));
+
+const KASSE = 'cc_kasse_';
+
+/** Merkt sich die in diesem Tab gestartete Stripe-Kasse. */
+export function merkeKasse(kennung: string) {
+  try {
+    sessionStorage.setItem(KASSE + kennung, '1');
+  } catch {
+    // gesperrt: dann ist auch kein Warenkorb abgelegt
+  }
+}
+
+/** Wahr genau einmal je Kasse, die in diesem Tab gestartet wurde. */
+export function beendeKasse(kennung: string): boolean {
+  try {
+    if (!sessionStorage.getItem(KASSE + kennung)) return false;
+    sessionStorage.removeItem(KASSE + kennung);
+    return true;
+  } catch {
+    return false;
+  }
+}

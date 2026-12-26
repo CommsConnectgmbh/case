@@ -94,7 +94,14 @@ export const useCartStore = create<CartStore>()(persist((set) => ({
     items: s.items.map(({ productId, quantity }) => ({ productId, quantity })),
     lastActivity: s.lastActivity,
   }),
-  merge: (abgelegt, aktuell) => ({ ...aktuell, ...geprueft(abgelegt) }),
+  // Ungültige oder abgelaufene Ablage heißt leerer Korb. Nur ganz ohne Ablage
+  // (Speicher gesperrt) gilt weiter der Arbeitsspeicher.
+  merge: (abgelegt, aktuell) =>
+    abgelegt ? { ...aktuell, ...(geprueft(abgelegt) ?? { items: [], lastActivity: Date.now() }) } : aktuell,
+  // Bereinigten Stand zurückschreiben, damit Verworfenes nicht später wieder gilt.
+  onRehydrateStorage: () => (state) => {
+    if (state) useCartStore.setState({});
+  },
 }));
 
 export function getCartTotal(items: CartItem[]): number {

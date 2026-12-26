@@ -7,6 +7,7 @@ import ClearCartOnMount from "@/app/success/ClearCartOnMount";
 import CartDrawer from "@/components/ui/CartDrawer";
 import SitzungLaden from "@/components/ui/SitzungLaden";
 import { useCartStore } from "@/lib/cart-store";
+import { beendeKasse, merkeKasse } from "@/lib/sitzungsspeicher";
 import { useLanguageStore } from "@/lib/i18n/language-store";
 import { ADDONS, AKKUMARKEN } from "@/lib/products";
 
@@ -101,6 +102,33 @@ describe("Warenkorb über Seitenwechsel", () => {
     lege(KORB, { items: [{ productId: "case-standard", quantity: 1 }], lastActivity: Date.now() + 60 * 60 * 1000 });
     await useCartStore.persist.rehydrate();
     expect(useCartStore.getState().items).toEqual([]);
+    // auch aus der Ablage, sonst gilt er später doch wieder
+    expect(JSON.parse(sessionStorage.getItem(KORB)!).state.items).toEqual([]);
+  });
+
+  it("abgelaufene Ablage ersetzt auch den Korb im Arbeitsspeicher", async () => {
+    useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 });
+    lege(KORB, { items: [], lastActivity: Date.now() - 16 * 60 * 1000 });
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([]);
+  });
+
+  it("ohne Ablage (gesperrter Speicher) bleibt der Korb im Arbeitsspeicher", async () => {
+    useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 });
+    sessionStorage.clear();
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
+  it("die Kasse merkt sich die Kennung vor dem Wechsel zu Stripe", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ id: "cs_test_9", url: "#kasse" })));
+    await zeige(<CartDrawer />);
+    await act(async () => useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 }));
+    const knopf = [...host.querySelectorAll("button")].find((b) => b.textContent === "Zur Kasse")!;
+    await act(async () => knopf.click());
+    vi.unstubAllGlobals();
+    expect(beendeKasse("cs_test_9")).toBe(true);
+    expect(beendeKasse("cs_test_9")).toBe(false);
   });
 
   const korb = () => lege(KORB, { items: [{ productId: "case-standard", quantity: 1 }], lastActivity: Date.now() });
@@ -115,17 +143,21 @@ describe("Warenkorb über Seitenwechsel", () => {
 
   it("/success leert den gespeicherten Warenkorb nach einem Kauf", async () => {
     korb();
+    merkeKasse("cs_test_1");
     expect(await erfolg("?session_id=cs_test_1")).toBe(0);
   });
 
-  it("/success ohne Kaufkennung oder mit schon verarbeiteter Kennung lässt den Warenkorb stehen", async () => {
+  it("/success ohne eigene Kasse oder mit schon verarbeiteter Kennung lässt den Warenkorb stehen", async () => {
     korb();
     expect(await erfolg("")).toBe(1);
-    expect(await erfolg("?session_id=quatsch")).toBe(1);
+    expect(await erfolg("?session_id=cs_fremd")).toBe(1);
+    merkeKasse("cs_test_1");
+    merkeKasse("cs_test_2");
     expect(await erfolg("?session_id=cs_test_1")).toBe(0);
     korb();
-    expect(await erfolg("?session_id=cs_test_1")).toBe(1);
     expect(await erfolg("?session_id=cs_test_2")).toBe(0);
+    korb();
+    expect(await erfolg("?session_id=cs_test_1")).toBe(1);
   });
 
   it("zurück aus dem Seitencache nach dem Kauf: gekaufte Artikel kommen nicht wieder", async () => {

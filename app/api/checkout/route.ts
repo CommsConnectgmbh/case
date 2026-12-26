@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     // Reichweitenmessung: Checkout gestartet, ohne Warenkorb- oder Kundendaten.
     meldeServerCta(req, 'checkout');
 
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ id: session.id, url: session.url });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unbekannter Fehler';
     console.error('Checkout error:', message);

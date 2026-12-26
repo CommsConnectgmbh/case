@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useLanguageStore } from '@/lib/i18n/language-store';
+import { merkeKasse } from '@/lib/sitzungsspeicher';
 import { track } from '@/lib/consent/tags';
 
 const BEDIENBAR = 'a[href], button:not([disabled]), input:not([disabled])';
@@ -82,6 +83,7 @@ export default function CartDrawer() {
         alert(data.error || 'Fehler beim Checkout. Bitte versuchen Sie es erneut.');
         return;
       }
+      if (data.id) merkeKasse(data.id);
       if (data.url) window.location.href = data.url;
     } catch {
       alert('Fehler beim Checkout. Bitte versuchen Sie es erneut.');
