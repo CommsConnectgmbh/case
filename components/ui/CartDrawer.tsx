@@ -133,7 +133,7 @@ export default function CartDrawer() {
                   <div key={item.productId} className="glass rounded-xl p-4">
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="font-semibold text-sm pr-4">{item.name}</h3>
-                      <button onClick={() => removeItem(item.productId)} aria-label={`${t.cart.remove}: ${item.name}`} className="-mr-3 -mt-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-muted hover:text-red-400">
+                      <button onClick={() => removeItem(item.productId)} disabled={loading} aria-label={`${t.cart.remove}: ${item.name}`} className="-mr-3 -mt-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-muted hover:text-red-400">
                         <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </div>
@@ -141,6 +141,7 @@ export default function CartDrawer() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                          disabled={loading}
                           aria-label={`${t.cart.less}: ${item.name}`}
                           className="h-11 w-11 rounded-md bg-white/5 flex items-center justify-center hover:bg-white/10"
                         >
@@ -149,6 +150,7 @@ export default function CartDrawer() {
                         <span className="text-sm w-6 text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                          disabled={loading}
                           aria-label={`${t.cart.more}: ${item.name}`}
                           className="h-11 w-11 rounded-md bg-white/5 flex items-center justify-center hover:bg-white/10"
                         >

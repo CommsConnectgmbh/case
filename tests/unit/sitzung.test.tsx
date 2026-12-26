@@ -131,6 +131,18 @@ describe("Warenkorb über Seitenwechsel", () => {
     expect(beendeKasse("cs_test_9")).toBe(false);
   });
 
+  it("während die Kasse lädt, lässt sich der Korb im Dialog nicht ändern", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    await zeige(<CartDrawer />);
+    await act(async () => useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 }));
+    const knoepfe = [...host.querySelectorAll<HTMLButtonElement>("button")];
+    await act(async () => knoepfe.find((b) => b.textContent === "Zur Kasse")!.click());
+    vi.unstubAllGlobals();
+    const aendern = knoepfe.filter((b) => /^(Entfernen|Menge)/.test(b.getAttribute("aria-label") ?? ""));
+    expect(aendern).toHaveLength(3);
+    expect(aendern.every((b) => b.disabled)).toBe(true);
+  });
+
   const korb = () => lege(KORB, { items: [{ productId: "case-standard", quantity: 1 }], lastActivity: Date.now() });
   const erfolg = async (suche: string) => {
     history.replaceState(null, "", `/success${suche}`);
