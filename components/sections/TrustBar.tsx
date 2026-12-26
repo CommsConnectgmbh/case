@@ -7,7 +7,7 @@ const partner = [
 
 export default function TrustBar() {
   return (
-    <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-1 border-t border-tinte/10 pt-5 text-sm text-grau">
+    <div lang="de" className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-1 border-t border-tinte/10 pt-5 text-sm text-grau">
       <p className="w-full lg:w-auto">Technologiepartner &amp; Distribution</p>
       <ul className="flex flex-wrap gap-x-8 gap-y-1">
         {partner.map((p) => (

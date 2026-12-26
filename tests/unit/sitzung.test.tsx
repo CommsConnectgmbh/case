@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import ClearCartOnMount from "@/app/success/ClearCartOnMount";
+import CartDrawer from "@/components/ui/CartDrawer";
+import { useCartStore } from "@/lib/cart-store";
+import { useLanguageStore } from "@/lib/i18n/language-store";
+import { ADDONS, AKKUMARKEN } from "@/lib/products";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const KORB = "cc_warenkorb";
+const SPRACHE = "cc_sprache";
+const lege = (key: string, state: unknown) => sessionStorage.setItem(key, JSON.stringify({ state, version: 0 }));
+const leeren = () => {
+  useCartStore.setState({ items: [], isOpen: false, lastActivity: Date.now() });
+  useLanguageStore.setState({ language: "de" });
+  sessionStorage.clear();
+};
+
+let root: Root | null = null;
+let host: HTMLElement;
+async function zeige(el: React.ReactNode) {
+  host = document.body.appendChild(document.createElement("div"));
+  root = createRoot(host);
+  await act(async () => root!.render(el));
+}
+
+beforeEach(leeren);
+afterEach(async () => {
+  if (root) await act(async () => root!.unmount());
+  root = null;
+  document.body.innerHTML = "";
+  vi.restoreAllMocks();
+});
+
+describe("Warenkorb über Seitenwechsel", () => {
+  it("speichert nur Kennung und Menge, nie Name oder Preis", () => {
+    useCartStore.getState().addItem({ productId: "adapter-makita", name: "x", priceNetto: 1 });
+    const { state } = JSON.parse(sessionStorage.getItem(KORB)!);
+    expect(state.items).toEqual([{ productId: "adapter-makita", quantity: 1 }]);
+    expect(state).not.toHaveProperty("isOpen");
+  });
+
+  it("lädt bekannte Artikel, Name und Preis kommen aus lib/products.ts", async () => {
+    lege(KORB, { items: [{ productId: "adapter-makita", quantity: 2, name: "Falsch", priceNetto: 0.01 }], lastActivity: Date.now() });
+    expect(useCartStore.getState().items).toEqual([]);
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([
+      { productId: "adapter-makita", quantity: 2, priceNetto: 16.8, name: "Brennenstuhl Adapter – Makita" },
+    ]);
+    expect(useCartStore.getState().isOpen).toBe(false);
+  });
+
+  it("verwirft unbekannte Kennungen, ungültige Mengen und Doppelte", async () => {
+    lege(KORB, {
+      items: [
+        { productId: "gibt-es-nicht", quantity: 1 },
+        { productId: "__proto__", quantity: 1 },
+        { productId: "adapter-bosch", quantity: 1.5 },
+        { productId: "adapter-fein", quantity: 0 },
+        { productId: "adapter-flex", quantity: "3" },
+        { productId: "adapter-hikoki", quantity: -1 },
+        null,
+        { productId: "case-standard", quantity: 1 },
+        { productId: "case-standard", quantity: 5 },
+      ],
+      lastActivity: Date.now(),
+    });
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items.map((i) => [i.productId, i.quantity, i.priceNetto])).toEqual([["case-standard", 1, 1999]]);
+  });
+
+  it("verwirft abgelaufene Körbe und kaputten Speicher", async () => {
+    lege(KORB, { items: [{ productId: "case-standard", quantity: 1 }], lastActivity: Date.now() - 16 * 60 * 1000 });
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([]);
+    lege(KORB, { items: "x", lastActivity: "y" });
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([]);
+    sessionStorage.setItem(KORB, "{kaputt");
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([]);
+  });
+
+  it("gesperrter Speicher verhindert den Einkauf nicht", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("gesperrt");
+    });
+    expect(() => useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 })).not.toThrow();
+    expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
+  it("/success leert auch den gespeicherten Warenkorb", async () => {
+    lege(KORB, { items: [{ productId: "case-standard", quantity: 1 }], lastActivity: Date.now() });
+    await zeige(<ClearCartOnMount />);
+    await useCartStore.persist.rehydrate();
+    expect(useCartStore.getState().items).toEqual([]);
+  });
+});
+
+describe("Sprache über Seitenwechsel", () => {
+  it("lädt eine bekannte Sprache, verwirft unbekannte", async () => {
+    lege(SPRACHE, { language: "fr" });
+    await useLanguageStore.persist.rehydrate();
+    expect(useLanguageStore.getState().language).toBe("fr");
+    for (const falsch of ["xx", "constructor", 1, null]) {
+      leeren();
+      lege(SPRACHE, { language: falsch });
+      await useLanguageStore.persist.rehydrate();
+      expect(useLanguageStore.getState().language).toBe("de");
+    }
+  });
+});
+
+describe("Warenkorb als Dialog", () => {
+  const taste = (key: string, shiftKey = false) =>
+    act(async () => {
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+    });
+
+  it("Name, Fokus hinein, Fokusfalle, Escape, Fokus zurück", async () => {
+    const ausloeser = document.body.appendChild(document.createElement("button"));
+    await zeige(<CartDrawer />);
+    ausloeser.focus();
+    await act(async () => useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 }));
+
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(document.getElementById(dialog.getAttribute("aria-labelledby")!)?.textContent).toBe("Warenkorb");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    const knoepfe = dialog.querySelectorAll("button");
+    knoepfe[knoepfe.length - 1].focus();
+    await taste("Tab");
+    expect(document.activeElement).toBe(knoepfe[0]);
+    await taste("Tab", true);
+    expect(document.activeElement).toBe(knoepfe[knoepfe.length - 1]);
+
+    await taste("Escape");
+    expect(useCartStore.getState().isOpen).toBe(false);
+    expect(document.activeElement).toBe(ausloeser);
+  });
+
+  it("nach dem Entfernen des letzten Artikels bleibt der Fokus im Dialog", async () => {
+    await zeige(<CartDrawer />);
+    await act(async () => useCartStore.getState().addItem({ productId: "case-standard", name: "K", priceNetto: 1999 }));
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const weg = dialog.querySelector<HTMLButtonElement>('button[aria-label^="Entfernen"]')!;
+    weg.focus();
+    await act(async () => weg.click());
+    expect(useCartStore.getState().items).toEqual([]);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+});
+
+describe("Akkumarken", () => {
+  it("zehn Marken aus neun Adaptern, jede steht im Namen ihres Adapters", () => {
+    expect([...AKKUMARKEN].sort()).toEqual(
+      ["Bosch Professional", "DeWalt", "Einhell", "Fein", "Festool", "Flex", "Hikoki", "Makita", "Metabo CAS", "Milwaukee"],
+    );
+    for (const a of ADDONS.adapters) for (const m of a.marken) expect(a.name).toContain(m);
+  });
+});

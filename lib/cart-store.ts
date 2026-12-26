@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { ARTIKEL } from '@/lib/products';
+import { sitzungsspeicher } from '@/lib/sitzungsspeicher';
 
 const CART_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -25,7 +28,23 @@ function isExpired(lastActivity: number): boolean {
   return Date.now() - lastActivity > CART_TIMEOUT_MS;
 }
 
-export const useCartStore = create<CartStore>((set) => ({
+/** Abgelegten Warenkorb prüfen: nur bekannte Artikel und ganze Mengen, Name und Preis immer aus lib/products.ts. */
+function geprueft(abgelegt: unknown): Pick<CartStore, 'items' | 'lastActivity'> | null {
+  const { items, lastActivity } = (abgelegt ?? {}) as { items?: unknown; lastActivity?: unknown };
+  if (!Array.isArray(items) || typeof lastActivity !== 'number' || isExpired(lastActivity)) return null;
+  const sauber = new Map<string, CartItem>();
+  for (const eintrag of items as ({ productId?: unknown; quantity?: unknown } | null)[]) {
+    const productId = eintrag?.productId;
+    const quantity = eintrag?.quantity;
+    if (typeof productId !== 'string' || typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) continue;
+    const artikel = ARTIKEL.get(productId);
+    if (artikel && !sauber.has(productId)) sauber.set(productId, { productId, ...artikel, quantity });
+  }
+  return { items: [...sauber.values()], lastActivity: Math.min(lastActivity, Date.now()) };
+}
+
+// skipHydration: geladen wird erst nach dem Mounten (components/ui/SitzungLaden.tsx).
+export const useCartStore = create<CartStore>()(persist((set) => ({
   items: [],
   isOpen: false,
   lastActivity: Date.now(),
@@ -66,6 +85,15 @@ export const useCartStore = create<CartStore>((set) => ({
       return { isOpen: true };
     }),
   closeCart: () => set({ isOpen: false }),
+}), {
+  name: 'cc_warenkorb',
+  storage: sitzungsspeicher,
+  skipHydration: true,
+  partialize: (s) => ({
+    items: s.items.map(({ productId, quantity }) => ({ productId, quantity })),
+    lastActivity: s.lastActivity,
+  }),
+  merge: (abgelegt, aktuell) => ({ ...aktuell, ...geprueft(abgelegt) }),
 }));
 
 export function getCartTotal(items: CartItem[]): number {

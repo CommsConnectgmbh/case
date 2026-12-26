@@ -9,7 +9,7 @@ export default function FAQ() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="bg-white text-tinte">
+    <section id="faq" lang="de" className="bg-white text-tinte">
       <div className="mx-auto grid max-w-[1240px] gap-x-16 gap-y-8 px-6 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-4">
         <p className="mb-2 text-grau">

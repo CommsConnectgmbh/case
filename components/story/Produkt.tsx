@@ -23,7 +23,7 @@ export default function Produkt() {
     <section id="features" className="bg-hell text-tinte">
       <div className="mx-auto max-w-[1240px] px-6 pb-12 pt-20">
         <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div lang="de" className="lg:col-span-6">
             <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-white">
               <Image
                 key={BILDER[aktiv].src}
@@ -34,7 +34,7 @@ export default function Produkt() {
                 className={aktiv === 0 ? 'object-cover' : 'object-contain'}
               />
             </div>
-            <div className="mt-3 grid grid-cols-6 gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2 min-[360px]:grid-cols-6">
               {BILDER.map((bild, i) => (
                 <button
                   key={bild.src}

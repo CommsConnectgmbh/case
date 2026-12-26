@@ -13,7 +13,7 @@ export default function Zubehoer() {
 
   return (
     <>
-      <section className="bg-white text-tinte">
+      <section lang="de" className="bg-white text-tinte">
         <div className="mx-auto grid max-w-[960px] items-center gap-x-12 gap-y-8 px-6 py-16 lg:grid-cols-[2fr_3fr]">
           <Image
             src="/images/lieferumfang.jpg"
@@ -37,7 +37,7 @@ export default function Zubehoer() {
               </li>
             ))}
           </ul>
-          <p className="mb-4 mt-8 text-sm leading-relaxed text-grau">
+          <p lang="de" className="mb-4 mt-8 text-sm leading-relaxed text-grau">
             Akkubetrieb möglich – Akku und Markenadapter nicht im Lieferumfang enthalten.
           </p>
           <MarkenHinweis />

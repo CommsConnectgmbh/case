@@ -63,6 +63,9 @@ export interface Translations {
     empty: string;
     addToCart: string;
     remove: string;
+    close: string;
+    less: string;
+    more: string;
   };
   contact: {
     headline: string;
@@ -94,8 +97,7 @@ export const translations: Record<Language, Translations> = {
     },
     batteryCompat: {
       headline: 'Ihre Werkzeuge. Ihre Akkus.',
-      subline:
-        'Kein Vendor Lock-in. Kompatibel mit 18V Akkus von 9 Herstellern.',
+      subline: 'Kompatibel mit 18-V-Akkus von 10 Marken. Sie brauchen den passenden Adapter.',
       note: 'Adapter separat erforderlich – Akku nicht im Lieferumfang',
       ctaButton: 'Adapter jetzt dazubuchen',
     },
@@ -177,6 +179,9 @@ export const translations: Record<Language, Translations> = {
       empty: 'Ihr Warenkorb ist leer',
       addToCart: 'In den Warenkorb',
       remove: 'Entfernen',
+      close: 'Schließen',
+      less: 'Menge verringern',
+      more: 'Menge erhöhen',
     },
     contact: {
       headline: 'Anfrage senden',
@@ -207,8 +212,7 @@ export const translations: Record<Language, Translations> = {
     },
     batteryCompat: {
       headline: 'Your tools. Your batteries.',
-      subline:
-        'No vendor lock-in. Compatible with 18V batteries from 9 manufacturers.',
+      subline: 'Works with 18 V batteries from 10 brands. You’ll need the right adapter.',
       note: 'Adapter required separately – battery not included',
       ctaButton: 'Add adapter now',
     },
@@ -290,6 +294,9 @@ export const translations: Record<Language, Translations> = {
       empty: 'Your cart is empty',
       addToCart: 'Add to cart',
       remove: 'Remove',
+      close: 'Close',
+      less: 'Decrease quantity',
+      more: 'Increase quantity',
     },
     contact: {
       headline: 'Send Inquiry',
@@ -320,8 +327,7 @@ export const translations: Record<Language, Translations> = {
     },
     batteryCompat: {
       headline: 'Vos outils. Vos batteries.',
-      subline:
-        "Pas de verrouillage fabricant. Compatible avec les batteries 18V de 9 fabricants.",
+      subline: 'Compatible avec les batteries 18 V de 10 marques. Il faut l’adaptateur adapté à votre batterie.',
       note: 'Adaptateur vendu séparément – batterie non incluse',
       ctaButton: 'Ajouter un adaptateur',
     },
@@ -403,6 +409,9 @@ export const translations: Record<Language, Translations> = {
       empty: 'Votre panier est vide',
       addToCart: 'Ajouter au panier',
       remove: 'Supprimer',
+      close: 'Fermer',
+      less: 'Réduire la quantité',
+      more: 'Augmenter la quantité',
     },
     contact: {
       headline: 'Envoyer une demande',
@@ -433,8 +442,7 @@ export const translations: Record<Language, Translations> = {
     },
     batteryCompat: {
       headline: 'Sus herramientas. Sus baterías.',
-      subline:
-        'Sin dependencia de fabricante. Compatible con baterías de 18V de 9 fabricantes.',
+      subline: 'Compatible con baterías de 18 V de 10 marcas. Necesita el adaptador correspondiente.',
       note: 'Adaptador necesario por separado – batería no incluida',
       ctaButton: 'Añadir adaptador ahora',
     },
@@ -516,6 +524,9 @@ export const translations: Record<Language, Translations> = {
       empty: 'Su carrito está vacío',
       addToCart: 'Añadir al carrito',
       remove: 'Eliminar',
+      close: 'Cerrar',
+      less: 'Reducir cantidad',
+      more: 'Aumentar cantidad',
     },
     contact: {
       headline: 'Enviar consulta',
@@ -546,8 +557,7 @@ export const translations: Record<Language, Translations> = {
     },
     batteryCompat: {
       headline: 'I vostri attrezzi. Le vostre batterie.',
-      subline:
-        'Nessun vincolo al produttore. Compatibile con batterie 18V di 9 produttori.',
+      subline: 'Compatibile con batterie da 18 V di 10 marche. Serve l’adattatore adatto alla batteria.',
       note: 'Adattatore venduto separatamente – batteria non inclusa',
       ctaButton: 'Aggiungi adattatore ora',
     },
@@ -629,6 +639,9 @@ export const translations: Record<Language, Translations> = {
       empty: 'Il carrello è vuoto',
       addToCart: 'Aggiungi al carrello',
       remove: 'Rimuovi',
+      close: 'Chiudi',
+      less: 'Riduci quantità',
+      more: 'Aumenta quantità',
     },
     contact: {
       headline: 'Invia richiesta',

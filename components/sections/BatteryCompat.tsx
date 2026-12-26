@@ -4,8 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import MarkenHinweis from '@/components/ui/MarkenHinweis';
 import { useTranslation } from '@/lib/i18n';
-
-const MARKEN = ['Bosch Professional', 'Dewalt', 'Milwaukee', 'Makita', 'Festool', 'Metabo CAS', 'Einhell', 'Hikoki', 'Fein'];
+import { AKKUMARKEN } from '@/lib/products';
 
 export default function BatteryCompat() {
   const t = useTranslation();
@@ -26,7 +25,7 @@ export default function BatteryCompat() {
             <h2 className="font-heading text-3xl font-bold leading-tight tracking-[-0.02em]">{t.batteryCompat.headline}</h2>
             <p className="mt-3 leading-relaxed text-grau">{t.batteryCompat.subline}</p>
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-medium">
-              {MARKEN.map((m) => (
+              {AKKUMARKEN.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>

@@ -21,11 +21,11 @@ export default function AddonCard({ id, name, priceNetto, image, description }: 
   return (
     <div className="grid grid-cols-[56px_1fr] items-center gap-x-5 gap-y-3 py-5 sm:grid-cols-[56px_1fr_auto_auto]">
       <Image src={image} alt="" width={56} height={56} unoptimized={image.endsWith('.svg')} className="h-14 w-14 rounded-lg bg-white object-cover" />
-      <div className="min-w-0">
+      <div lang="de" className="min-w-0">
         <h3 className="font-heading font-bold leading-snug">{name}</h3>
         <p className="mt-1 text-sm leading-relaxed text-grau">{description}</p>
       </div>
-      <p className="col-start-2 whitespace-nowrap tabular-nums sm:col-start-auto sm:text-right">
+      <p lang="de" className="col-start-2 whitespace-nowrap tabular-nums sm:col-start-auto sm:text-right">
         <span className="font-semibold">{formatPrice(priceNetto)}</span>{' '}
         <span className="text-sm text-grau sm:block">zzgl. MwSt.</span>
       </p>

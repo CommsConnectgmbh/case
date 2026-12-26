@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import CookieConsent from "@/components/ui/CookieConsent";
+import SitzungLaden from "@/components/ui/SitzungLaden";
 
 // next/font/google laedt die Schriften zur Build-Zeit herunter und liefert sie
 // von der eigenen Domain aus. Kein Browser-Request an fonts.googleapis.com /
@@ -135,6 +136,7 @@ export default function RootLayout({
       </head>
       <body className="bg-bg text-white font-body antialiased">
         {children}
+        <SitzungLaden />
         <CookieConsent />
       </body>
     </html>

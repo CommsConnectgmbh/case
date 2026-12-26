@@ -2,15 +2,16 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useTranslation } from '@/lib/i18n';
+import { useLanguageStore, useTranslation } from '@/lib/i18n';
 import { Linkedin, Star, MessageCircle, Instagram, Facebook } from 'lucide-react';
 import { openCookieSettings } from '@/components/ui/CookieConsent';
 import { ratgeberLinks } from '@/lib/ratgeber-links';
 
 export default function Footer() {
   const t = useTranslation();
+  const language = useLanguageStore((s) => s.language);
   return (
-    <footer id="footer" className="bg-bg py-12 text-white">
+    <footer id="footer" lang={language} className="bg-bg py-12 text-white">
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 mb-10">
           <div className="col-span-2 lg:col-span-1">
@@ -24,8 +25,8 @@ export default function Footer() {
               <li><Link href="/#shop" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">5G Case Standard</Link></li>
               <li><Link href="/technik" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.techSpecs.headline}</Link></li>
               <li><Link href="/zubehoer" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.shop.addonsTitle}</Link></li>
-              <li><Link href="/ratgeber" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">Ratgeber</Link></li>
-              <li><Link href="/partner" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">Partner werden</Link></li>
+              <li><Link lang="de" href="/ratgeber" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">Ratgeber</Link></li>
+              <li><Link lang="de" href="/partner" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">Partner werden</Link></li>
             </ul>
           </div>
 
@@ -34,7 +35,7 @@ export default function Footer() {
             <ul className="text-[15px] text-muted">
               <li><a href="/impressum" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.impressum}</a></li>
               <li><a href="/datenschutz" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.datenschutz}</a></li>
-              <li><a href="/agb" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.agb}</a></li>
+              <li><a href="/agb" className="inline-flex min-h-[44px] min-w-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.agb}</a></li>
               <li><a href="/widerruf" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.widerrufFunktion}</a></li>
               <li><a href="/widerrufsbelehrung" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.widerruf}</a></li>
               <li><a href="/versand" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">{t.footer.legalLinks.versand}</a></li>
@@ -58,7 +59,7 @@ export default function Footer() {
               <li><a href="mailto:info@case-connect.de" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">info@case-connect.de</a></li>
               <li><a href="tel:+498945221556" className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">+49 89 4522 1556</a></li>
             </ul>
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex flex-wrap items-center gap-2 mt-3">
               {[
                 { href: 'https://www.linkedin.com/company/comms-connect-gmbh', icon: Linkedin, label: 'LinkedIn' },
                 { href: 'https://de.trustpilot.com/review/comms-connect.de', icon: Star, label: 'Trustpilot' },
@@ -72,7 +73,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.08] text-muted transition-colors duration-200 hover:text-white"
+                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-muted transition-colors duration-200 hover:text-white"
                 >
                   <Icon size={18} aria-hidden="true" />
                 </a>
@@ -81,7 +82,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav aria-labelledby="footer-ratgeber" className="mb-8">
+        <nav lang="de" aria-labelledby="footer-ratgeber" className="mb-8">
           <p id="footer-ratgeber" className="mb-2 font-heading font-bold">Ratgeber für mobiles Internet</p>
           <ul className="flex flex-wrap gap-x-6 text-[15px] text-muted">
             {ratgeberLinks.map((a) => (

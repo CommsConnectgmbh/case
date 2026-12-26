@@ -4,7 +4,7 @@ import { DETAILS, HERSTELLER, UEBERSICHT } from '@/lib/technik-daten';
 
 export default function TechSpecs() {
   return (
-    <section id="technik" aria-label="Technische Daten" className="bg-white text-tinte">
+    <section id="technik" lang="de" aria-label="Technische Daten" className="bg-white text-tinte">
       <div className="mx-auto max-w-[960px] px-6 py-16">
         <Tabelle titel="5G Case Standard" zeilen={UEBERSICHT} />
         <div className="mt-14 space-y-14">

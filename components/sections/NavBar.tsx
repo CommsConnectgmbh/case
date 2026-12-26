@@ -62,6 +62,7 @@ export default function NavBar() {
 
   return (
     <nav
+      lang={language}
       className={`fixed left-0 right-0 top-0 z-50 text-white transition-colors duration-200 ${
         scrolled || mobileOpen ? 'bg-bg' : 'bg-transparent'
       }`}
@@ -83,6 +84,7 @@ export default function NavBar() {
           <button
             type="button"
             onClick={openCart}
+            data-warenkorb-knopf
             className="relative flex h-11 w-11 items-center justify-center text-white/85 transition-colors duration-200 hover:text-white"
             aria-label={itemCount > 0 ? `${t.cart.cartTitle} (${itemCount})` : t.cart.cartTitle}
           >

@@ -15,6 +15,73 @@ function texte(wert: unknown): string[] {
 
 const SPRACHEN = ["de", "en", "fr", "es", "it"] as const;
 
+// Feste Liste: ein Schlüssel, der in allen Sprachen zugleich verschwindet, fällt auf.
+const SCHLUESSEL = [
+  "hero.titel_frage",
+  "hero.titel_antwort",
+  "hero.text",
+  "hero.cta_anfrage",
+  "hero.cta_produkt",
+  "hero.preis",
+  "frage",
+  "antwort",
+  "szene_start.titel",
+  "szene_start.text",
+  "szene_auf.titel",
+  "szene_auf.schritte.0.titel",
+  "szene_auf.schritte.0.text",
+  "szene_auf.schritte.1.titel",
+  "szene_auf.schritte.1.text",
+  "szene_auf.schritte.2.titel",
+  "szene_auf.schritte.2.text",
+  "szene_laeuft.titel",
+  "szene_laeuft.text",
+  "orte.titel",
+  "orte.messe.titel",
+  "orte.messe.text",
+  "orte.service.titel",
+  "orte.service.text",
+  "orte.hinweis_messe",
+  "produkt.titel",
+  "produkt.text",
+  "produkt.punkte.0.titel",
+  "produkt.punkte.0.text",
+  "produkt.punkte.1.titel",
+  "produkt.punkte.1.text",
+  "produkt.punkte.2.titel",
+  "produkt.punkte.2.text",
+  "produkt.punkte.3.titel",
+  "produkt.punkte.3.text",
+  "produkt.punkte.4.titel",
+  "produkt.punkte.4.text",
+  "produkt.punkte.5.titel",
+  "produkt.punkte.5.text",
+  "produkt.link_technik",
+  "produkt.link_zubehoer",
+  "grenzen.titel",
+  "grenzen.text",
+  "kauf.titel",
+  "kauf.text",
+  "kauf.link_beratung",
+  "feierabend.titel",
+  "feierabend.text",
+  "technik_seite.titel",
+  "technik_seite.text",
+  "technik_seite.meta_titel",
+  "technik_seite.meta_beschreibung",
+  "zubehoer_seite.titel",
+  "zubehoer_seite.text",
+  "zubehoer_seite.meta_titel",
+  "zubehoer_seite.meta_beschreibung",
+  "alt.hero",
+  "alt.frage",
+  "alt.aufklappen",
+  "alt.laeuft",
+  "alt.messe",
+  "alt.service",
+  "alt.feierabend",
+];
+
 describe("Story-Texte", () => {
   it("genau die fünf Sprachen der Seite", () => {
     expect(Object.keys(STORY).sort()).toEqual([...SPRACHEN].sort());
@@ -22,8 +89,8 @@ describe("Story-Texte", () => {
   });
 
   for (const sprache of SPRACHEN) {
-    it(`${sprache}: gleiche Schlüssel wie Deutsch, nichts leer, kein Platzhalter, kein Gedankenstrich`, () => {
-      expect(schluessel(STORY[sprache])).toEqual(schluessel(STORY.de));
+    it(`${sprache}: genau die vereinbarten Schlüssel, nichts leer, kein Platzhalter, kein Gedankenstrich`, () => {
+      expect(schluessel(STORY[sprache]).sort()).toEqual([...SCHLUESSEL].sort());
       expect(STORY[sprache].szene_auf.schritte).toHaveLength(3);
       expect(STORY[sprache].produkt.punkte).toHaveLength(6);
       for (const t of texte(STORY[sprache])) {

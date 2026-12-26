@@ -45,7 +45,7 @@ const ROH: Record<Language, Story> = {
     hero: {
       titel_frage: "Gibt’s hier WLAN?",
       titel_antwort: 'Läuft.',
-      text: 'Der mobile 5G-Koffer bringt Internet auf die Baustelle und an den Messestand. Er kommt auch im Serviceeinsatz mit. Voraussetzung ist Mobilfunkempfang vor Ort.',
+      text: 'Der 5G-Koffer bringt Internet auf die Baustelle, an den Messestand und zum Serviceeinsatz. Vor Ort braucht er Mobilfunkempfang oder einen Internetanschluss wie Starlink.',
       cta_anfrage: 'Angebot anfragen',
       cta_produkt: '5G-Koffer ansehen',
       preis: '{preis} zzgl. MwSt.',
@@ -61,11 +61,11 @@ const ROH: Record<Language, Story> = {
       schritte: [
         {
           titel: 'Aufklappen',
-          text: 'Ihr Techniker stellt den Koffer mit dem roten Griff auf den Tisch und klappt ihn auf.',
+          text: 'Ihr Techniker stellt den Koffer mit dem roten Griff auf den Tisch und klappt Deckel und Staufach auf.',
         },
         {
           titel: 'Schalter drehen',
-          text: 'Er dreht den Schalter. Die grüne Lampe leuchtet.',
+          text: 'Er wählt die Stromquelle am Schalter. Bei Netzbetrieb zusätzlich den Netzschalter einschalten. Grün signalisiert Strom am Router.',
         },
         {
           titel: 'Verbinden',
@@ -81,7 +81,7 @@ const ROH: Record<Language, Story> = {
       titel: 'Die Frage kommt mit',
       messe: {
         titel: 'Der Stand hat noch keine Wände',
-        text: "Beim Aufbau lehnt die Standwand noch an der Transportkiste. „Gibt’s hier WLAN?“ Ihr Techniker schaut auf die grüne Lampe. „Läuft.“",
+        text: 'Beim Aufbau lehnt die Standwand noch an der Transportkiste. „Gibt’s hier WLAN?“ Auf dem Tablet lädt die Seite. Ihr Techniker sagt nur: „Läuft.“',
       },
       service: {
         titel: 'Das Notebook steht schon',
@@ -123,7 +123,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Was der Betrieb voraussetzt',
-      text: 'Für 5G und LTE brauchen Sie Mobilfunkempfang am Standort. Fehlt der Empfang, können Sie zum Beispiel Starlink am WAN-Port anschließen. Betreiben Sie den Koffer nur trocken und bei 0 bis 35 °C. Lassen Sie den Deckel dabei offen.',
+      text: 'Für 5G und LTE brauchen Sie Mobilfunkempfang am Standort. Fehlt der Empfang, können Sie zum Beispiel Starlink am WAN-Port anschließen. Betreiben Sie den Koffer nur trocken und bei 0 bis 35 °C. Lassen Sie Deckel und Staufach dabei offen.',
     },
     kauf: {
       titel: '5G Case Standard für Ihren Betrieb',
@@ -160,7 +160,7 @@ const ROH: Record<Language, Story> = {
     hero: {
       titel_frage: 'Is there Wi-Fi here?',
       titel_antwort: "It’s up.",
-      text: 'The portable 5G case brings internet to construction sites and trade shows. Take it on service calls, too. You’ll need mobile coverage on site.',
+      text: 'The 5G case brings internet to construction sites, trade show stands and service calls. You’ll need mobile coverage on site or a connection such as Starlink.',
       cta_anfrage: 'Request a quote',
       cta_produkt: 'View the 5G case',
       preis: '{preis} excl. VAT',
@@ -176,11 +176,11 @@ const ROH: Record<Language, Story> = {
       schritte: [
         {
           titel: 'Open the lid',
-          text: 'Your technician sets the red-handled case on the table and opens it.',
+          text: 'Your technician sets the red-handled case on the table and opens the lid and storage compartment.',
         },
         {
           titel: 'Turn the switch',
-          text: 'He turns the switch. The green light comes on.',
+          text: 'He sets the selector. On mains, he also flips the mains switch. Green means the router’s powered.',
         },
         {
           titel: 'Connect',
@@ -196,7 +196,7 @@ const ROH: Record<Language, Story> = {
       titel: 'The question follows him',
       messe: {
         titel: 'The stand’s still in pieces',
-        text: "The stand wall’s still leaning against its crate. “Is there Wi-Fi here?” Your technician glances at the green light. “It’s up.”",
+        text: 'The stand wall’s still leaning against its crate. “Is there Wi-Fi here?” The page loads on the tablet. All your technician says is: “It’s up.”',
       },
       service: {
         titel: 'The laptop’s already open',
@@ -238,7 +238,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Before you switch it on',
-      text: "You need mobile coverage on site for 5G or LTE. If there’s no mobile signal, you can connect a service such as Starlink via the WAN port. Operate the case in dry conditions only, between 0 and 35 °C. Keep the lid open.",
+      text: 'You need mobile coverage on site for 5G or LTE. If there’s no mobile signal, you can connect a service such as Starlink via the WAN port. Operate the case in dry conditions only, between 0 and 35 °C. Keep the lid and storage compartment open during use.',
     },
     kauf: {
       titel: '5G Case Standard for your business',
@@ -275,7 +275,7 @@ const ROH: Record<Language, Story> = {
     hero: {
       titel_frage: 'Il y a du Wi-Fi ici ?',
       titel_antwort: 'Ça tourne.',
-      text: 'La valise 5G portable apporte Internet sur vos chantiers et vos stands. Elle vous suit aussi en intervention. Il faut une couverture mobile sur place.',
+      text: 'La valise 5G apporte Internet sur vos chantiers, sur vos stands et en intervention. Il faut du réseau mobile sur place ou un accès comme Starlink.',
       cta_anfrage: 'Demander un devis',
       cta_produkt: 'Voir la valise 5G',
       preis: '{preis} HT',
@@ -291,11 +291,11 @@ const ROH: Record<Language, Story> = {
       schritte: [
         {
           titel: 'Ouvrir la valise',
-          text: 'Votre technicien pose la valise à poignée rouge sur la table et l’ouvre.',
+          text: 'Votre technicien pose la valise à poignée rouge sur la table et ouvre le couvercle et le rangement.',
         },
         {
           titel: 'Tourner le bouton',
-          text: 'Il tourne le bouton. Le voyant vert s’allume.',
+          text: 'Il règle le sélecteur. Sur secteur, il actionne aussi l’interrupteur. Le voyant vert indique que le routeur est alimenté.',
         },
         {
           titel: 'Se connecter',
@@ -311,7 +311,7 @@ const ROH: Record<Language, Story> = {
       titel: 'La question suit la valise',
       messe: {
         titel: 'La cloison est encore au sol',
-        text: 'Le stand est en montage. « Il y a du Wi-Fi ici ? » Votre technicien regarde le voyant vert. « Ça tourne. »',
+        text: 'Le stand est en montage. « Il y a du Wi-Fi ici ? » La page s’affiche sur la tablette. Votre technicien dit juste : « Ça tourne. »',
       },
       service: {
         titel: 'Le portable est déjà ouvert',
@@ -353,7 +353,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Conditions d’utilisation',
-      text: 'La 5G et la 4G LTE nécessitent une couverture mobile sur place. Sans signal mobile, vous pouvez raccorder par exemple Starlink au port WAN. Utilisez la valise dans un endroit sec, entre 0 et 35 °C. Gardez le couvercle ouvert.',
+      text: 'La 5G et la 4G LTE nécessitent une couverture mobile sur place. Sans signal mobile, vous pouvez raccorder par exemple Starlink au port WAN. Utilisez la valise dans un endroit sec, entre 0 et 35 °C. Laissez le couvercle et le compartiment de rangement ouverts pendant l’utilisation.',
     },
     kauf: {
       titel: '5G Case Standard pour votre entreprise',
@@ -390,7 +390,7 @@ const ROH: Record<Language, Story> = {
     hero: {
       titel_frage: '¿Hay wifi aquí?',
       titel_antwort: 'Ya va.',
-      text: 'El maletín 5G portátil lleva internet a su obra y al estand de la feria. También sirve para visitas técnicas. Requiere cobertura móvil.',
+      text: 'El maletín 5G lleva internet a sus obras, estands de feria y visitas técnicas. Necesita cobertura móvil en el lugar o una conexión como Starlink.',
       cta_anfrage: 'Solicitar presupuesto',
       cta_produkt: 'Ver el maletín 5G',
       preis: '{preis} sin IVA',
@@ -406,11 +406,11 @@ const ROH: Record<Language, Story> = {
       schritte: [
         {
           titel: 'Abrir el maletín',
-          text: 'Su técnico pone el maletín del asa roja en la mesa y lo abre.',
+          text: 'Su técnico pone el maletín de asa roja en la mesa. Abre la tapa y el compartimento.',
         },
         {
           titel: 'Girar el interruptor',
-          text: 'Gira el interruptor. Se enciende la luz verde.',
+          text: 'Ajusta el selector. Enchufado, acciona también el interruptor de red. La luz verde indica alimentación del router.',
         },
         {
           titel: 'Conectarse',
@@ -426,7 +426,7 @@ const ROH: Record<Language, Story> = {
       titel: 'La pregunta va con el maletín',
       messe: {
         titel: 'El estand sigue a medio montar',
-        text: 'Un panel sigue apoyado en la caja de transporte. «¿Hay wifi aquí?». Su técnico mira la luz verde. «Ya va».',
+        text: 'Un panel sigue apoyado en la caja de transporte. «¿Hay wifi aquí?». La página carga en la tableta. Su técnico solo dice: «Ya va».',
       },
       service: {
         titel: 'El portátil ya está abierto',
@@ -468,7 +468,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Condiciones de uso',
-      text: 'El 5G y el 4G LTE requieren cobertura móvil en el lugar. Si falta señal, puede conectar Starlink, por ejemplo, al puerto WAN. Use el maletín solo en seco y entre 0 y 35 °C. Mantenga la tapa abierta.',
+      text: 'El 5G y el 4G LTE requieren cobertura móvil en el lugar. Si falta señal, puede conectar Starlink, por ejemplo, al puerto WAN. Use el maletín solo en seco y entre 0 y 35 °C. Mantenga abiertos la tapa y el compartimento durante el uso.',
     },
     kauf: {
       titel: '5G Case Standard para su empresa',
@@ -505,7 +505,7 @@ const ROH: Record<Language, Story> = {
     hero: {
       titel_frage: 'Qui c’è il Wi-Fi?',
       titel_antwort: 'Va.',
-      text: 'La valigetta 5G portatile porta internet in cantiere e in fiera. Può usarla anche per gli interventi di assistenza. Serve copertura mobile sul posto.',
+      text: 'La valigetta 5G porta internet in cantiere, allo stand in fiera e durante gli interventi di assistenza. Sul posto serve copertura mobile o una connessione come Starlink.',
       cta_anfrage: 'Richieda un preventivo',
       cta_produkt: 'Scopra la valigetta 5G',
       preis: '{preis} IVA escl.',
@@ -521,11 +521,11 @@ const ROH: Record<Language, Story> = {
       schritte: [
         {
           titel: 'Aprire la valigetta',
-          text: 'Il Suo tecnico posa sul tavolo la valigetta dal manico rosso e la apre.',
+          text: 'Il Suo tecnico posa sul tavolo la valigetta dal manico rosso e apre coperchio e vano portaoggetti.',
         },
         {
           titel: 'Girare l’interruttore',
-          text: 'Gira l’interruttore. Si accende la spia verde.',
+          text: 'Imposta il selettore. Con la presa accende anche l’interruttore generale. La spia verde indica che il router è alimentato.',
         },
         {
           titel: 'Collegarsi',
@@ -541,7 +541,7 @@ const ROH: Record<Language, Story> = {
       titel: 'La domanda segue la valigetta',
       messe: {
         titel: 'Lo stand è ancora da montare',
-        text: 'Una parete è ancora appoggiata alla cassa. «Qui c’è il Wi-Fi?». Il Suo tecnico guarda la spia verde. «Va».',
+        text: 'Una parete è ancora appoggiata alla cassa. «Qui c’è il Wi-Fi?». La pagina si apre sul tablet. Il Suo tecnico dice solo: «Va».',
       },
       service: {
         titel: 'Il portatile è già aperto',
@@ -583,7 +583,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Condizioni di utilizzo',
-      text: 'Per il 5G o il 4G LTE serve copertura mobile sul posto. Se manca il segnale, può collegare per esempio Starlink alla porta WAN. Usi la valigetta solo in condizioni asciutte, da 0 a 35 °C. Tenga aperto il coperchio.',
+      text: 'Per il 5G o il 4G LTE serve copertura mobile sul posto. Se manca il segnale, può collegare per esempio Starlink alla porta WAN. Usi la valigetta solo in condizioni asciutte, da 0 a 35 °C. Tenga aperti il coperchio e il vano portaoggetti durante l’uso.',
     },
     kauf: {
       titel: '5G Case Standard per la Sua azienda',
