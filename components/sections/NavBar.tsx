@@ -6,7 +6,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCartStore } from '@/lib/cart-store';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation, useLanguageStore } from '@/lib/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import TuerLink from '@/components/ui/TuerLink';
@@ -18,6 +17,9 @@ const PARTNER_LABEL: Record<string, string> = {
   es: 'Hazte socio',
   it: 'Diventa partner',
 };
+
+const KAUFEN =
+  'hidden min-h-[44px] items-center rounded-full bg-white px-5 text-sm font-semibold text-bg transition-colors duration-200 hover:bg-white/85 sm:inline-flex';
 
 export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
@@ -31,11 +33,23 @@ export default function NavBar() {
   // Seiten aus geht der Klick ueber die Klick-Tuer und wird gezaehlt.
   const aufStartseite = usePathname() === '/';
 
+  // Durchsichtig nur ganz oben, dort beginnt jede Seite dunkel. Danach dunkler
+  // Grund, damit die Leiste auch ueber hellen Abschnitten lesbar bleibt.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 100);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   const links = [
     { href: '/#shop', label: t.nav.links.produkte },
@@ -43,112 +57,76 @@ export default function NavBar() {
     { href: '/#usecases', label: t.nav.links.anwendungen },
     { href: '/ratgeber', label: 'Ratgeber' },
     { href: '/#kontakt', label: t.nav.links.kontakt },
+    { href: '/partner', label: partnerLabel },
   ];
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, delay: 1 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? 'bg-bg/70 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'
+    <nav
+      className={`fixed left-0 right-0 top-0 z-50 text-white transition-colors duration-200 ${
+        scrolled || mobileOpen ? 'bg-bg' : 'bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-6">
+        <Link href="/" className="flex min-h-[44px] flex-shrink-0 items-center">
           <Image src="/images/logo.png" alt="Comms Connect" width={120} height={30} className="h-6 w-auto" />
         </Link>
 
-        <div className="hidden md:flex items-center gap-8 text-[13px] text-muted/80">
+        <div className="hidden items-center gap-6 text-sm text-white/85 lg:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-white transition-colors duration-300">
+            <Link key={l.href} href={l.href} className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-200 hover:text-white">
               {l.label}
             </Link>
           ))}
-          <Link
-            href="/partner"
-            className="text-primary font-medium hover:text-primary/80 transition-colors duration-300"
-          >
-            {partnerLabel}
-          </Link>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
+            type="button"
             onClick={openCart}
-            className="relative p-2 text-muted hover:text-white transition-colors duration-300"
-            aria-label={t.cart.cartTitle}
+            className="relative flex h-11 w-11 items-center justify-center text-white/85 transition-colors duration-200 hover:text-white"
+            aria-label={itemCount > 0 ? `${t.cart.cartTitle} (${itemCount})` : t.cart.cartTitle}
           >
-            <ShoppingCart size={18} />
-            <AnimatePresence>
-              {itemCount > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  className="absolute -top-0.5 -right-0.5 bg-cta text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"
-                >
-                  {itemCount}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <ShoppingCart size={20} aria-hidden="true" />
+            {itemCount > 0 && (
+              <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-cta px-1 text-[11px] font-bold tabular-nums text-bg">
+                {itemCount}
+              </span>
+            )}
           </button>
           {aufStartseite ? (
-            <Link
-              href="/#shop"
-              className="hidden sm:inline-flex px-4 py-1.5 bg-cta text-white text-[13px] font-medium rounded-full hover:bg-cta/90 transition-colors duration-300"
-            >
+            <Link href="/#shop" className={KAUFEN}>
               {t.nav.buyButton}
             </Link>
           ) : (
-            <TuerLink
-              ziel="shop"
-              className="hidden sm:inline-flex px-4 py-1.5 bg-cta text-white text-[13px] font-medium rounded-full hover:bg-cta/90 transition-colors duration-300"
-            >
+            <TuerLink ziel="shop" className={KAUFEN}>
               {t.nav.buyButton}
             </TuerLink>
           )}
           <LanguageSwitcher />
           <button
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 text-muted"
+            className="-mr-3 flex h-11 w-11 items-center justify-center lg:hidden"
             aria-label="Menu"
+            aria-expanded={mobileOpen}
+            aria-controls="hauptmenue"
           >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-bg/95 backdrop-blur-xl border-t border-white/5 overflow-hidden"
-          >
-            <div className="px-6 py-4 space-y-3">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block text-sm text-muted hover:text-white transition-colors"
-                >
-                  {l.label}
-                </Link>
-              ))}
-              <Link
-                href="/partner"
-                onClick={() => setMobileOpen(false)}
-                className="block text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-              >
-                {partnerLabel}
+      <div id="hauptmenue" hidden={!mobileOpen} className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 lg:hidden">
+        <ul className="px-6 py-3">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} onClick={() => setMobileOpen(false)} className="flex min-h-[48px] items-center text-base text-white/85 hover:text-white">
+                {l.label}
               </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
   );
 }

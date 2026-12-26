@@ -140,36 +140,36 @@ function HinweisBanner() {
       role="dialog"
       aria-modal="false"
       aria-label="Cookie-Einstellungen"
-      className="fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6"
+      className="fixed inset-x-2 bottom-2 z-[100] sm:right-auto sm:bottom-4 sm:left-4 sm:w-[460px]"
     >
-      <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-        <h2 className="font-heading text-base font-semibold text-white">
+      <div className="max-h-[85svh] overflow-y-auto rounded-2xl border border-white/20 bg-[#1B1B1B] p-4 shadow-2xl">
+        <h2 className="font-heading text-[15px] font-semibold text-white">
           Datenschutz-Einstellungen
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted/90">
+        <p className="mt-1 text-[13px] leading-[1.45] text-[#C4C4C4]">
           Wir setzen technisch notwendige Cookies ein, damit diese Website funktioniert
           (z.&nbsp;B. Warenkorb und Spracheinstellung). Für diese ist keine Einwilligung
           erforderlich. Darüber hinaus möchten wir – nur mit Ihrer Einwilligung – Cookies
           für Statistik und Marketing nutzen. Sie können frei entscheiden und Ihre Auswahl
           jederzeit über &bdquo;Cookie-Einstellungen&ldquo; im Footer ändern. Mehr dazu in unserer{' '}
-          <a href="/datenschutz" className="text-primary underline hover:text-primary/80">
+          <a href="/datenschutz" className="text-white underline underline-offset-2">
             Datenschutzerklärung
           </a>
           .
         </p>
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-3 flex gap-2">
           <button
             type="button"
             onClick={() => decide('necessary')}
-            className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-white/[0.08]"
+            className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] min-h-[44px] px-2 py-1.5 text-[13px] sm:px-4 font-medium text-white transition-colors hover:bg-white/[0.08]"
           >
             Nur notwendige
           </button>
           <button
             type="button"
             onClick={() => decide('all')}
-            className="flex-1 rounded-xl border border-primary/40 bg-primary/15 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/25"
+            className="flex-1 rounded-xl border border-primary/40 bg-primary/15 min-h-[44px] px-2 py-1.5 text-[13px] sm:px-4 font-semibold text-white transition-colors hover:bg-primary/25"
           >
             Alle akzeptieren
           </button>
@@ -196,7 +196,7 @@ function dienste(ids: WerbeIds) {
 // Alle drei Schaltflächen in derselben Gestaltung: keine hervorgehobene
 // Zustimmung, kein Dark Pattern.
 const KNOPF =
-  'flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-white/[0.08]';
+  'flex-1 rounded-xl border border-white/15 bg-white/[0.04] min-h-[44px] px-2 py-1.5 text-[13px] sm:px-4 font-medium text-white transition-colors hover:bg-white/[0.08]';
 
 function KategorienBanner({ ids }: { ids: WerbeIds }) {
   const { statistik: statDienste, marketing: mktDienste } = dienste(ids);
@@ -253,19 +253,19 @@ function KategorienBanner({ ids }: { ids: WerbeIds }) {
       aria-modal="false"
       aria-label="Cookie-Einstellungen"
       data-consent-banner="kategorien"
-      className="fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6"
+      className="fixed inset-x-2 bottom-2 z-[100] sm:right-auto sm:bottom-4 sm:left-4 sm:w-[460px]"
     >
-      <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-        <h2 className="font-heading text-base font-semibold text-white">
+      <div className="max-h-[85svh] overflow-y-auto rounded-2xl border border-white/20 bg-[#1B1B1B] p-4 shadow-2xl">
+        <h2 className="font-heading text-[15px] font-semibold text-white">
           Datenschutz-Einstellungen
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted/90">
+        <p className="mt-1 text-[13px] leading-[1.45] text-[#C4C4C4]">
           Technisch notwendige Speicherungen (z.&nbsp;B. Warenkorb, Spracheinstellung und diese
           Auswahl) nutzen wir ohne Einwilligung. Die unten genannten Dienste für Statistik und
           Marketing laden wir nur mit Ihrer Einwilligung; ohne Einwilligung wird keiner davon
           geladen. Sie können Ihre Auswahl jederzeit über &bdquo;Cookie-Einstellungen&ldquo; im
           Footer ändern. Mehr dazu in unserer{' '}
-          <a href="/datenschutz" className="text-primary underline hover:text-primary/80">
+          <a href="/datenschutz" className="text-white underline underline-offset-2">
             Datenschutzerklärung
           </a>
           .
@@ -289,7 +289,7 @@ function KategorienBanner({ ids }: { ids: WerbeIds }) {
           </div>
         )}
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-3 flex gap-2">
           <button type="button" className={KNOPF} onClick={() => entscheide(true, true)}>
             Alle akzeptieren
           </button>
@@ -348,7 +348,7 @@ function Kategorie({
           {titel}
           {hinweis && <span className="ml-2 font-normal text-muted">({hinweis})</span>}
         </span>
-        <span className="block text-muted/90">{text}</span>
+        <span className="block text-[#C4C4C4]">{text}</span>
       </span>
     </label>
   );

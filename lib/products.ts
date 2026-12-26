@@ -3,7 +3,6 @@ export const PRODUCTS = {
     id: 'case-standard',
     name: '5G Case Standard',
     subtitle: 'Mit Teltonika RUTX50',
-    badge: 'Bestseller',
     priceNetto: 1999,
     image: '/images/case-geschlossen.jpg',
     description: 'Mobiles 5G-Koffersystem mit Teltonika RUTX50 Router (Dual-SIM, Dual-Band-WLAN, 5 × Gigabit-Ethernet), Teltonika RMS mit 10-Jahres-Lizenz, Poynting 5G-Panelantenne (A-PANL-0431) mit 4×4 MIMO und GNSS im Kofferdeckel, Cudy RE3000 Wi-Fi-6-Mesh-Repeater, 30 m Cat6-Netzwerkkabel, robuster PARAT-Systemkoffer, gefertigt von PARAT in Waldkirchen. Akkubetrieb möglich, Akku und Markenadapter nicht im Lieferumfang enthalten.',

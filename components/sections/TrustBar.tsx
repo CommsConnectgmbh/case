@@ -1,53 +1,24 @@
-'use client';
-
-import { motion } from 'framer-motion';
-
-const partners = [
-  { name: 'PARAT', url: 'https://www.parat.de/', role: 'Gehäuse' },
-  { name: 'Teltonika', url: 'https://teltonika-networks.com/', role: 'Router' },
-  { name: 'Poynting', url: 'https://poynting.tech/', role: 'Antenne' },
-  { name: 'Gautzsch', url: 'https://www.gautzsch-gruppe.de/', role: 'Distribution' },
+const partner = [
+  { name: 'PARAT', url: 'https://www.parat.de/', rolle: 'Gehäuse' },
+  { name: 'Teltonika', url: 'https://teltonika-networks.com/', rolle: 'Router' },
+  { name: 'Poynting', url: 'https://poynting.tech/', rolle: 'Antenne' },
+  { name: 'Gautzsch', url: 'https://www.gautzsch-gruppe.de/', rolle: 'Distribution' },
 ];
 
 export default function TrustBar() {
   return (
-    <section className="py-16 px-6 border-y border-white/[0.04]">
-      <div className="max-w-6xl mx-auto">
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-muted/50 text-xs uppercase tracking-[0.2em] text-center mb-10"
-        >
-          Technologiepartner & Distribution
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6 md:gap-x-16"
-        >
-          {partners.map((partner) => (
-            <a
-              key={partner.name}
-              href={partner.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col items-center gap-1 transition-opacity duration-300 opacity-40 hover:opacity-90"
-            >
-              <span className="font-heading text-lg md:text-xl font-bold tracking-tight text-white/80 group-hover:text-white transition-colors">
-                {partner.name}
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-muted/40 group-hover:text-muted/70 transition-colors">
-                {partner.role}
-              </span>
+    <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-1 border-t border-tinte/10 pt-5 text-sm text-grau">
+      <p className="w-full lg:w-auto">Technologiepartner &amp; Distribution</p>
+      <ul className="flex flex-wrap gap-x-8 gap-y-1">
+        {partner.map((p) => (
+          <li key={p.name}>
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 hover:underline">
+              <span className="font-heading text-base font-bold text-tinte">{p.name}</span>
+              {p.rolle}
             </a>
-          ))}
-        </motion.div>
-      </div>
-    </section>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
