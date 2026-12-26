@@ -2,15 +2,16 @@
 
 import { useEffect } from 'react';
 import { useCartStore } from '@/lib/cart-store';
+import { beendeKasse } from '@/lib/sitzungsspeicher';
 
 /**
- * Empties the cart exactly once when the success page mounts.
- * Prevents the customer from re-ordering an already-purchased cart
- * after being redirected back from Stripe Checkout.
+ * Leert den Warenkorb einmal je Kauf. Nur wenn die Bestätigung zu einer Kasse
+ * aus diesem Tab gehört: Alte oder fremde Links lassen den Warenkorb stehen.
  */
 export default function ClearCartOnMount() {
   useEffect(() => {
-    useCartStore.getState().clearCart();
+    const kennung = new URLSearchParams(window.location.search).get('session_id');
+    if (kennung && beendeKasse(kennung)) useCartStore.getState().clearCart();
   }, []);
 
   return null;

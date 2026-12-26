@@ -26,7 +26,7 @@ const MOCK_PORT = 3431;
 const BASE = `http://localhost:${PORT}`;
 const TOKEN = "test-token-lokal";
 const UA_SUFFIX = " CCMessLauf";
-const PAGES = ["/", "/partner", "/ratgeber", "/ratgeber/wlan-fuer-events", "/datenschutz", "/impressum", "/barrierefreiheit"];
+const PAGES = ["/", "/technik", "/zubehoer", "/partner", "/ratgeber", "/ratgeber/wlan-fuer-events", "/datenschutz", "/impressum", "/barrierefreiheit"];
 const ARTIKEL = "/ratgeber/wlan-fuer-events";
 const TRACKER = /googletagmanager|google-analytics|doubleclick|googleadservices|facebook|fbcdn|linkedin|licdn/;
 const IDS = {
@@ -36,7 +36,10 @@ const IDS = {
   NEXT_PUBLIC_LINKEDIN_PARTNER_ID: "1234567",
 };
 // Keine echten Dienste: ohne diese Werte rufen die API-Routen nichts Fremdes auf.
-const OHNE_DIENSTE = { HUBSPOT_API_TOKEN: "", RESEND_API_KEY: "" };
+// FORM_LIMIT_DB_URL zeigt auf die Drossel, die sich mehrere echte Seiten teilen: ein
+// Testlauf darf dort nicht mitzaehlen. Das Formular antwortet dann mit 503.
+// Der Stripe-Wert ist ein Platzhalter, damit nie ein echter Schluessel aus der Shell greift.
+const OHNE_DIENSTE = { HUBSPOT_API_TOKEN: "", RESEND_API_KEY: "", FORM_LIMIT_DB_URL: "", STRIPE_SECRET_KEY: "kein-schluessel" };
 
 let fehler = 0;
 let ok = 0;
@@ -206,6 +209,43 @@ try {
     const kaufenStart = await page.locator("nav a", { hasText: "Kaufen" }).first().getAttribute("href");
     check(kaufenStart === "/#shop", `Nav "Kaufen" auf der Startseite unveraendert (${kaufenStart})`);
 
+    // Zubehoer -> Warenkorb -> "Kaufen" (voller Seitenwechsel ueber die Tuer).
+    // Eigener Tab: Warenkorb und Sprache liegen in sessionStorage.
+    {
+      const tab = await ctx.newPage();
+      const meldungen = [];
+      tab.on("pageerror", (e) => meldungen.push(e.message));
+      tab.on("console", (m) => m.type() === "error" && meldungen.push(m.text()));
+      await tab.goto(BASE + "/zubehoer", { waitUntil: "networkidle" });
+      await tab.locator('nav button[aria-label^="Select language"]').click();
+      await tab.locator("nav").getByRole("button", { name: "English" }).click();
+      await tab.locator('main button[aria-label*="Makita"]').click();
+      const korb = tab.getByRole("dialog", { name: "Cart" });
+      await korb.waitFor({ timeout: 3000 }).catch(() => {});
+      check((await korb.count()) === 1, "/zubehoer: Adapter liegt im Warenkorb, Dialog offen");
+      await tab.keyboard.press("Escape");
+      await warte(800);
+      check((await korb.count()) === 0, "Escape schliesst den Warenkorb");
+      await tab.evaluate(() => document.querySelector('nav a[href="/start?ziel=shop"]').click());
+      await tab.waitForURL((u) => u.pathname === "/" && u.hash === "#shop");
+      await tab.waitForLoadState("networkidle");
+      check((await tab.locator('nav button[aria-label="Cart (1)"]').count()) === 1, 'nach "Buy" ueber /start: Artikel noch im Warenkorb, Sprache noch Englisch');
+      check((await tab.evaluate(() => document.documentElement.lang)) === "en", "html lang folgt der Sprache");
+      await tab.evaluate(() => document.querySelector('nav button[aria-label^="Cart"]')?.click());
+      await warte(800);
+      const inhalt = (await korb.count()) ? await korb.innerText() : "";
+      check(/Makita/.test(inhalt) && /16,80/.test(inhalt), "Warenkorb zeigt Adapter und Preis");
+      await tab.evaluate(() => sessionStorage.setItem("cc_kasse_cs_test_e2e", "1"));
+      await tab.goto(BASE + "/success?session_id=cs_test_e2e", { waitUntil: "networkidle" });
+      await tab.goto(BASE + "/", { waitUntil: "networkidle" });
+      check((await tab.locator('nav button[aria-label="Cart"]').count()) === 1, "nach /success ist der Warenkorb leer");
+      check(meldungen.length === 0, `keine Konsolen- oder Hydration-Fehler (${meldungen.join(" | ").slice(0, 200)})`);
+      await tab.goto(BASE + "/#technik", { waitUntil: "networkidle" });
+      await tab.waitForURL((u) => u.pathname === "/technik", { timeout: 5000 }).catch(() => {});
+      check(new URL(tab.url()).pathname === "/technik", `alter Anker /#technik fuehrt nach ${new URL(tab.url()).pathname}`);
+      await tab.close();
+    }
+
     for (const [q, erwartet] of [
       ["?ziel=https://evil.example", `${BASE}/`],
       ["?ziel=//evil.example", `${BASE}/`],
@@ -234,7 +274,7 @@ try {
     check(hits.every((h) => h.method === "POST" && h.token === TOKEN && h.ct === "application/json"), "Token-Header x-web-hit-token und JSON an jedem Hit");
     check(hits.length > 0 && hits.every((h) => h.region === "eu-central-1"), "Header x-region: eu-central-1 an jedem Hit");
     check(PAGES.every((p) => views.some((v) => v.body.path === p)), "view je Seite");
-    check(views.every((v) => locs.includes(v.body.path)), "jeder gezaehlte Pfad steht exakt so in sitemap.xml");
+    check(views.every((v) => v.body.path === "/success" || locs.includes(v.body.path)), "jeder gezaehlte Pfad (ausser /success) steht exakt so in sitemap.xml");
     check(views.every((v) => v.body.client_kind === "intern"), "Lauf-Kennung CCMessLauf -> intern");
     const start = views.find((v) => v.body.path === "/" && v.body.utm_source === "e2e");
     check(start && start.body.utm_medium === "cpc" && start.body.utm_campaign === "test" && start.body.klick_typ === "gclid", "UTM und Klick-Typ beim Seitenaufruf");
@@ -263,7 +303,7 @@ try {
     const r = await fetch(BASE + "/start?ziel=shop", { redirect: "manual" });
     check(r.status === 302, "Tuer leitet auch ohne Token weiter");
     await warte(1500);
-    check(hits.length === 0, `ohne WEB_HIT_TOKEN kein einziger Messaufruf (gesehen: ${hits.length})`);
+    check(hits.length === 0, `ohne WEB_HIT_TOKEN kein einziger Messaufruf (gesehen: ${hits.length}${hits.length ? " " + JSON.stringify(hits.map((h) => h.body)) : ""})`);
     await ctx.close();
   }
   await stoppe(server);

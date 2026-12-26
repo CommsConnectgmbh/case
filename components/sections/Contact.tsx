@@ -39,35 +39,18 @@ export default function Contact() {
   }
 
   return (
-    <section id="kontakt" className="py-32 px-6">
-      <div className="max-w-2xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="font-heading text-4xl md:text-5xl font-bold text-center mb-4"
-        >
+    <section id="kontakt" className="bg-hell text-tinte">
+      <div className="mx-auto grid max-w-[1240px] gap-x-16 gap-y-8 px-6 py-16 lg:grid-cols-12 lg:py-20">
+        <div className="lg:col-span-4">
+        <h2 className="font-heading text-4xl font-bold leading-[1.08] tracking-[-0.02em]">
           {t.contact.headline}
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="text-muted text-center mb-12 max-w-lg mx-auto"
-        >
+        </h2>
+        <p className="mt-4 text-lg leading-relaxed text-grau">
           {t.contact.subline}
-        </motion.p>
+          </p>
+        </div>
 
-        <motion.form
-          onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3, duration: 0.7 }}
-          className="space-y-5"
-        >
+        <form onSubmit={handleSubmit} className="space-y-5 lg:col-span-8">
           {/* Honeypot — hidden from humans, catches bots. Must stay empty. */}
           <div className="absolute -left-[9999px] top-0 h-0 w-0 overflow-hidden" aria-hidden="true">
             <label htmlFor="contact-company">Firma (bitte leer lassen)</label>
@@ -86,10 +69,9 @@ export default function Contact() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="contact-name"
-                className="text-xs font-medium text-muted uppercase tracking-wider px-1"
+                className="text-sm font-medium"
               >
                 {t.contact.name}
-                <span aria-hidden="true" className="text-primary ml-1">*</span>
               </label>
               <input
                 id="contact-name"
@@ -98,19 +80,17 @@ export default function Contact() {
                 required
                 autoComplete="name"
                 aria-required="true"
-                placeholder={t.contact.name}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-muted/50 focus:border-primary/50 focus:outline-none transition-colors"
+                className="min-h-[48px] w-full rounded-lg border border-[#8A857D] bg-white px-4 py-3 text-base text-tinte"
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="contact-email"
-                className="text-xs font-medium text-muted uppercase tracking-wider px-1"
+                className="text-sm font-medium"
               >
                 {t.contact.email}
-                <span aria-hidden="true" className="text-primary ml-1">*</span>
               </label>
               <input
                 id="contact-email"
@@ -119,17 +99,16 @@ export default function Contact() {
                 required
                 autoComplete="email"
                 aria-required="true"
-                placeholder={t.contact.email}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-muted/50 focus:border-primary/50 focus:outline-none transition-colors"
+                className="min-h-[48px] w-full rounded-lg border border-[#8A857D] bg-white px-4 py-3 text-base text-tinte"
               />
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="contact-phone"
-              className="text-xs font-medium text-muted uppercase tracking-wider px-1"
+              className="text-sm font-medium"
             >
               {t.contact.phone}
             </label>
@@ -138,19 +117,17 @@ export default function Contact() {
               name="phone"
               type="tel"
               autoComplete="tel"
-              placeholder={t.contact.phone}
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-muted/50 focus:border-primary/50 focus:outline-none transition-colors"
+              className="min-h-[48px] w-full rounded-lg border border-[#8A857D] bg-white px-4 py-3 text-base text-tinte"
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="contact-message"
-              className="text-xs font-medium text-muted uppercase tracking-wider px-1"
+              className="text-sm font-medium"
             >
               {t.contact.message}
-              <span aria-hidden="true" className="text-primary ml-1">*</span>
             </label>
             <textarea
               id="contact-message"
@@ -158,21 +135,20 @@ export default function Contact() {
               required
               rows={5}
               aria-required="true"
-              placeholder={t.contact.message}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-muted/50 focus:border-primary/50 focus:outline-none transition-colors resize-none"
+              className="min-h-[48px] w-full rounded-lg border border-[#8A857D] bg-white px-4 py-3 text-base text-tinte resize-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="w-full py-3.5 bg-cta text-white font-semibold rounded-xl hover:bg-cta/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="knopf knopf-haupt w-full disabled:opacity-50 sm:w-auto"
           >
             {status === 'sending' ? '...' : (
               <>
-                <Send size={16} />
+                <Send size={16} aria-hidden="true" />
                 {t.contact.send}
               </>
             )}
@@ -188,7 +164,7 @@ export default function Contact() {
                 transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
                 role="status"
                 aria-live="polite"
-                className="text-primary text-center text-sm"
+                className="text-base font-medium text-[#17692F]"
               >
                 {t.contact.success}
               </motion.p>
@@ -202,13 +178,13 @@ export default function Contact() {
                 transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
                 role="alert"
                 aria-live="assertive"
-                className="text-red-400 text-center text-sm"
+                className="text-base font-medium text-[#A81B25]"
               >
                 {t.contact.error}
               </motion.p>
             )}
           </AnimatePresence>
-        </motion.form>
+        </form>
       </div>
     </section>
   );

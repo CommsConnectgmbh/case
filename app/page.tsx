@@ -4,23 +4,21 @@ import { SITE_URL } from '@/lib/seo';
 import { RUECKGABE } from '@/lib/rueckgabe';
 import NavBar from '@/components/sections/NavBar';
 import Hero from '@/components/sections/Hero';
-import TrustBar from '@/components/sections/TrustBar';
-import LaunchVideo from '@/components/sections/LaunchVideo';
-import Problem from '@/components/sections/Problem';
-import ProductIntro from '@/components/sections/ProductIntro';
-import HowItWorks from '@/components/sections/HowItWorks';
-import UseCases from '@/components/sections/UseCases';
-import BatteryCompat from '@/components/sections/BatteryCompat';
-import RemoteManagement from '@/components/sections/RemoteManagement';
-import Connectivity from '@/components/sections/Connectivity';
 import Shop from '@/components/sections/Shop';
-import TechSpecs from '@/components/sections/TechSpecs';
 import FAQ from '@/components/sections/FAQ';
 import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
 import CartDrawer from '@/components/ui/CartDrawer';
 import FloatingCart from '@/components/ui/FloatingCart';
-
+import Feierabend from '@/components/story/Feierabend';
+import Grenzen from '@/components/story/Grenzen';
+import Orte from '@/components/story/Orte';
+import Produkt from '@/components/story/Produkt';
+import SzeneAuf from '@/components/story/SzeneAuf';
+import SzeneLaeuft from '@/components/story/SzeneLaeuft';
+import SzeneStart from '@/components/story/SzeneStart';
+import TechnikAnker from '@/components/story/TechnikAnker';
+import { PRODUCTS } from '@/lib/products';
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
@@ -47,7 +45,7 @@ const schema = {
         '@type': 'Offer',
         url: `${SITE_URL}/#shop`,
         priceCurrency: 'EUR',
-        price: '1999',
+        price: String(PRODUCTS.standard.priceNetto),
         availability: 'https://schema.org/InStock',
         seller: { '@id': `${SITE_URL}/#organization` },
         hasMerchantReturnPolicy: RUECKGABE,
@@ -72,22 +70,20 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
+      <TechnikAnker />
       <NavBar />
       <main>
         <Hero />
-        <TrustBar />
-        <LaunchVideo />
-        <Problem />
-        <ProductIntro />
-        <HowItWorks />
-        <UseCases />
-        <BatteryCompat />
-        <RemoteManagement />
-        <Connectivity />
+        <SzeneStart />
+        <SzeneAuf />
+        <SzeneLaeuft />
+        <Orte />
+        <Produkt />
+        <Grenzen />
         <Shop />
-        <TechSpecs />
         <FAQ />
         <Contact />
+        <Feierabend />
       </main>
       <Footer />
       <CartDrawer />

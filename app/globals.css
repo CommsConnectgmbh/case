@@ -5,8 +5,13 @@
 /* Schriften (Inter, Space Grotesk) werden per next/font in app/layout.tsx zur
    Build-Zeit selbst gehostet: kein Browser-Request an Google Fonts. */
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
 }
 
 body {
@@ -28,12 +33,75 @@ h1, h2, h3, h4, h5, h6 {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Zweifarbiger Fokusring: auf hellem und dunklem Grund sichtbar. */
+:focus-visible {
+  outline: 2px solid #0A0A0A;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+@layer components {
+  .knopf {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  .knopf:active { transform: scale(0.97); }
+  .knopf-haupt { @apply bg-cta text-bg hover:bg-[#FF8459]; }
+  .textlink {
+    @apply inline-flex min-h-[44px] items-center font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2;
+  }
+}
+
+/* ── Hero: die Antwort kommt einen Moment nach der Frage ──────────────── */
+@keyframes antwort {
+  from { opacity: 0; transform: translateY(0.18em); }
+}
+.hero-antwort { animation: antwort 420ms var(--ease-out) 1100ms backwards; }
+
+/* ── Szene 1: die Frage kommt aus drei Richtungen ─────────────────────── */
+.blase::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: var(--herkunft, 50%);
+  border: solid transparent;
+  border-width: 0 0 9px 12px;
+  border-left-color: #ffffff;
+}
+@media (max-width: 639px) { .blase::after { display: none; } }
+.blase {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: var(--herkunft, 50%) 100%;
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+[data-da='true'] .blase { opacity: 1; transform: none; }
+[data-da='true'] .blase:nth-child(2) { transition-delay: 650ms; }
+[data-da='true'] .blase:nth-child(3) { transition-delay: 1150ms; }
+
+/* ── Szene 2: Lampe an, Seite wird hell ───────────────────────────────────
+   Bewegt werden nur Deckkraft und transform. Die Schriftfarbe springt ohne
+   Übergang um, sobald die helle Fläche überwiegt. */
+.licht { color: #ffffff; transition: color 0s 420ms; }
+.licht-tag { opacity: 0; transition: opacity 800ms var(--ease-out) 300ms; }
+.licht-nacht { opacity: 0.45; transition: opacity 800ms var(--ease-out) 300ms; }
+.licht-schein { opacity: 0; transform: scale(0.6); transition: opacity 200ms ease-out, transform 500ms var(--ease-out); }
+.licht[data-da='true'] { color: #171614; }
+.licht[data-da='true'] .licht-tag,
+.licht[data-da='true'] .licht-schein { opacity: 1; transform: none; }
+.licht[data-da='true'] .licht-nacht { opacity: 0; }
+
 /* ── Accessibility: respect prefers-reduced-motion (WCAG 2.3.3) ───────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+  .blase, .licht-tag, .licht-schein { opacity: 1; transform: none; }
+  .licht { color: #171614; }
+  .licht-nacht { opacity: 0; }
 }

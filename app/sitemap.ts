@@ -5,6 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://case-connect.de";
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/technik`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/zubehoer`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/partner`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/ratgeber`, changeFrequency: "weekly", priority: 0.7 },
     ...articles.map((a) => ({
