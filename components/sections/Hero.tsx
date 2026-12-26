@@ -14,7 +14,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative isolate overflow-hidden bg-[#2A2F3A] pb-[420px] pt-24 sm:min-h-[100svh] sm:pb-[56svh] quer:flex quer:min-h-[min(100svh,1080px)] quer:items-start quer:pb-16 quer:pt-[clamp(5.5rem,17svh,11rem)]"
+      className="relative isolate overflow-hidden bg-[#2A2F3A] pb-[430px] pt-24 tablet-hoch:min-h-[100svh] tablet-hoch:pb-[56svh] quer:flex quer:min-h-[min(100svh,1080px)] quer:items-start quer:pb-16 quer:pt-[clamp(5.5rem,17svh,11rem)]"
     >
       <picture>
         <source media="(min-width: 1024px), (min-width: 640px) and (orientation: landscape)" srcSet={breit.srcSet} sizes={breit.sizes} />
@@ -32,8 +32,8 @@ export default function Hero() {
             <span className="hero-antwort block">{s.hero.titel_antwort}</span>
           </h1>
           <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-white/85 quer:text-lg">{s.hero.text}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="#kontakt" className="knopf knopf-haupt">{s.hero.cta_anfrage}</a>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="#kontakt" className="knopf knopf-haupt px-5 sm:px-6">{s.hero.cta_anfrage}</a>
             <a href="#features" className="textlink text-white">{s.hero.cta_produkt}</a>
           </div>
           <p className="mt-3 text-[15px] text-white/85">{s.hero.preis}</p>

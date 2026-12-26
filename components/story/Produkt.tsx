@@ -31,7 +31,7 @@ export default function Produkt() {
                 alt={BILDER[aktiv].alt}
                 fill
                 sizes="(min-width: 1240px) 570px, (min-width: 1024px) 46vw, 100vw"
-                className="object-contain"
+                className={aktiv === 0 ? 'object-cover' : 'object-contain'}
               />
             </div>
             <div className="mt-3 grid grid-cols-6 gap-2">

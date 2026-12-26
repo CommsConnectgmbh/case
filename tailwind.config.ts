@@ -30,6 +30,7 @@ const config: Config = {
     // Querformat des Hero: Bild breit, Text links. Muss zur <source> in Hero.tsx passen.
     plugin(({ addVariant }) => {
       addVariant("quer", "@media (min-width: 1024px), (min-width: 640px) and (orientation: landscape)");
+      addVariant("tablet-hoch", "@media (min-width: 640px) and (max-width: 1023.98px) and (orientation: portrait)");
     }),
   ],
 };

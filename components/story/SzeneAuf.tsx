@@ -12,7 +12,7 @@ export default function SzeneAuf() {
   return (
     <section ref={ref} data-da={erreicht} className="licht relative isolate overflow-hidden bg-bg">
       <div aria-hidden="true" className="licht-tag absolute inset-0 -z-10 bg-hell" />
-      <div className="mx-auto grid max-w-[1240px] items-center gap-x-16 gap-y-10 px-6 py-20 lg:grid-cols-12 lg:py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-x-16 gap-y-10 px-6 py-20 lg:grid-cols-12">
         <div className="relative lg:col-span-7">
           <div className="relative overflow-hidden rounded-2xl">
             <Image
@@ -26,7 +26,7 @@ export default function SzeneAuf() {
             <div aria-hidden="true" className="licht-nacht absolute inset-0 bg-bg" />
             {/* Schein der grünen Lampe an ihrer Stelle im Bild (59,5 % / 62,2 %) */}
             <div aria-hidden="true" className="absolute left-[59.5%] top-[62.2%] h-0 w-0">
-              <div className="licht-schein -ml-16 -mt-16 h-32 w-32 bg-[radial-gradient(circle,rgba(120,255,140,0.75)_0%,rgba(60,220,90,0.35)_22%,transparent_65%)]" />
+              <div className="licht-schein -ml-12 -mt-12 h-24 w-24 bg-[radial-gradient(circle,rgba(120,255,140,0.6)_0%,rgba(60,220,90,0.25)_22%,transparent_65%)]" />
             </div>
           </div>
         </div>

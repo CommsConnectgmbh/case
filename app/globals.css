@@ -59,6 +59,16 @@ h1, h2, h3, h4, h5, h6 {
 .hero-antwort { animation: antwort 420ms var(--ease-out) 1100ms backwards; }
 
 /* ── Szene 1: die Frage kommt aus drei Richtungen ─────────────────────── */
+.blase::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: var(--herkunft, 50%);
+  border: solid transparent;
+  border-width: 0 0 9px 12px;
+  border-left-color: #ffffff;
+}
+@media (max-width: 639px) { .blase::after { display: none; } }
 .blase {
   opacity: 0;
   transform: translateY(8px) scale(0.96);

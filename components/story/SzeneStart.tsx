@@ -6,9 +6,9 @@ import { useErreicht } from './useErreicht';
 
 // Lage über den Köpfen der drei Kollegen (x 20 bis 50 %), links der Hängelampe.
 const BLASEN = [
-  { ort: 'left-0 top-[12%] sm:left-[2%] sm:top-[15%]', herkunft: '90%' },
-  { ort: 'left-[7%] -top-[3%] sm:left-[9%] sm:-top-[2%]', herkunft: '80%' },
-  { ort: 'left-[14%] -top-[18%] sm:left-[23.5%] sm:top-[9%]', herkunft: '70%' },
+  { ort: 'left-0 top-[12%] sm:left-[1%] sm:top-[16%]', herkunft: '80%' },
+  { ort: 'left-[7%] -top-[5%] sm:left-[12%] sm:top-[4%]', herkunft: '60%' },
+  { ort: 'left-[14%] -top-[22%] sm:left-[24%] sm:top-[16%]', herkunft: '70%' },
 ];
 
 export default function SzeneStart() {
@@ -17,7 +17,7 @@ export default function SzeneStart() {
 
   return (
     <section id="problem" className="bg-bg text-white">
-      <div className="mx-auto grid max-w-[1240px] items-center gap-x-14 gap-y-14 px-6 py-20 lg:grid-cols-12 lg:py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-x-14 gap-y-14 px-6 py-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 className="font-heading text-4xl font-bold leading-[1.08] tracking-[-0.02em] md:text-5xl">{s.szene_start.titel}</h2>
           <p className="mt-5 text-lg leading-relaxed text-white/80">{s.szene_start.text}</p>

@@ -10,10 +10,10 @@ import { ratgeberLinks } from '@/lib/ratgeber-links';
 export default function Footer() {
   const t = useTranslation();
   return (
-    <footer id="footer" className="bg-bg px-6 py-14 text-white">
-      <div className="max-w-[1240px] mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-          <div>
+    <footer id="footer" className="bg-bg py-12 text-white">
+      <div className="mx-auto max-w-[1240px] px-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 mb-10">
+          <div className="col-span-2 lg:col-span-1">
             <Image src="/images/logo.png" alt="Comms Connect" width={120} height={30} className="h-7 w-auto mb-4" />
             <p className="font-heading font-bold text-lg tracking-tight">Plug. Play. Perform.</p>
           </div>
@@ -51,7 +51,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h2 className="mb-2 font-heading font-bold">{t.footer.sections.kontakt}</h2>
             <ul className="text-[15px] text-muted">
               <li className="py-2.5 leading-relaxed">Comms Connect GmbH<br />Tal 30, 80331 München</li>

@@ -43,18 +43,18 @@ export interface Story {
 const ROH: Record<Language, Story> = {
   de: {
     hero: {
-      titel_frage: "Gibt's hier WLAN?",
+      titel_frage: "Gibt’s hier WLAN?",
       titel_antwort: 'Läuft.',
       text: 'Der mobile 5G-Koffer bringt Internet auf die Baustelle und an den Messestand. Er kommt auch im Serviceeinsatz mit. Voraussetzung ist Mobilfunkempfang vor Ort.',
       cta_anfrage: 'Angebot anfragen',
       cta_produkt: '5G-Koffer ansehen',
       preis: '{preis} zzgl. MwSt.',
     },
-    frage: "Gibt's hier WLAN?",
+    frage: "Gibt’s hier WLAN?",
     antwort: 'Läuft.',
     szene_start: {
       titel: 'Der Kaffee ist schon da',
-      text: "Morgens im Baucontainer ist der Kaffee fertig. Der Festnetzanschluss fehlt noch. Alle haben dieselbe Frage an Ihren Techniker: „Gibt's hier WLAN?“",
+      text: "Morgens im Baucontainer ist der Kaffee fertig. Der Festnetzanschluss fehlt noch. Alle haben dieselbe Frage an Ihren Techniker: „Gibt’s hier WLAN?“",
     },
     szene_auf: {
       titel: 'Ein Dreh am Schalter',
@@ -81,11 +81,11 @@ const ROH: Record<Language, Story> = {
       titel: 'Die Frage kommt mit',
       messe: {
         titel: 'Der Stand hat noch keine Wände',
-        text: "Beim Aufbau lehnt die Standwand noch an der Transportkiste. „Gibt's hier WLAN?“ Ihr Techniker schaut auf die grüne Lampe. „Läuft.“",
+        text: "Beim Aufbau lehnt die Standwand noch an der Transportkiste. „Gibt’s hier WLAN?“ Ihr Techniker schaut auf die grüne Lampe. „Läuft.“",
       },
       service: {
         titel: 'Das Notebook steht schon',
-        text: "Im Technikraum ist das Notebook schon aufgeklappt. „Gibt's hier WLAN?“ Ihr Techniker verbindet es für die Diagnose. „Läuft.“",
+        text: "Im Technikraum ist das Notebook schon aufgeklappt. „Gibt’s hier WLAN?“ Ihr Techniker verbindet es für die Diagnose. „Läuft.“",
       },
       hinweis_messe: 'Klären Sie vorab mit dem Veranstalter, ob eigene WLAN- oder Mobilfunk-Hotspots erlaubt sind, denn manche Messen untersagen sie.',
     },
@@ -159,14 +159,14 @@ const ROH: Record<Language, Story> = {
   en: {
     hero: {
       titel_frage: 'Is there Wi-Fi here?',
-      titel_antwort: "It's up.",
+      titel_antwort: "It’s up.",
       text: 'The portable 5G case brings internet to construction sites and trade shows. Take it on service calls, too. You’ll need mobile coverage on site.',
       cta_anfrage: 'Request a quote',
       cta_produkt: 'View the 5G case',
       preis: '{preis} excl. VAT',
     },
     frage: 'Is there Wi-Fi here?',
-    antwort: "It's up.",
+    antwort: "It’s up.",
     szene_start: {
       titel: 'At least the coffee’s on',
       text: 'It’s morning in the site office. The coffee’s ready. The fixed line still hasn’t gone in. Everyone asks your technician, “Is there Wi-Fi here?”',
@@ -184,7 +184,7 @@ const ROH: Record<Language, Story> = {
         },
         {
           titel: 'Connect',
-          text: "Devices go online over Wi-Fi or Ethernet. All he says is, “It's up.”",
+          text: "Devices go online over Wi-Fi or Ethernet. All he says is, “It’s up.”",
         },
       ],
     },
@@ -196,11 +196,11 @@ const ROH: Record<Language, Story> = {
       titel: 'The question follows him',
       messe: {
         titel: 'The stand’s still in pieces',
-        text: "The stand wall’s still leaning against its crate. “Is there Wi-Fi here?” Your technician glances at the green light. “It's up.”",
+        text: "The stand wall’s still leaning against its crate. “Is there Wi-Fi here?” Your technician glances at the green light. “It’s up.”",
       },
       service: {
         titel: 'The laptop’s already open',
-        text: "Someone in the plant room asks, “Is there Wi-Fi here?” Your technician connects his laptop to run diagnostics. “It's up.”",
+        text: "Someone in the plant room asks, “Is there Wi-Fi here?” Your technician connects his laptop to run diagnostics. “It’s up.”",
       },
       hinweis_messe: 'Check with the organiser in advance, as some trade shows ban private Wi-Fi or mobile hotspots.',
     },
@@ -238,7 +238,7 @@ const ROH: Record<Language, Story> = {
     },
     grenzen: {
       titel: 'Before you switch it on',
-      text: "You need mobile coverage on site for 5G or LTE. If there's no mobile signal, you can connect a service such as Starlink via the WAN port. Operate the case in dry conditions only, between 0 and 35 °C. Keep the lid open.",
+      text: "You need mobile coverage on site for 5G or LTE. If there’s no mobile signal, you can connect a service such as Starlink via the WAN port. Operate the case in dry conditions only, between 0 and 35 °C. Keep the lid open.",
     },
     kauf: {
       titel: '5G Case Standard for your business',
