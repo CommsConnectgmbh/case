@@ -31,7 +31,8 @@ function isExpired(lastActivity: number): boolean {
 /** Abgelegten Warenkorb prüfen: nur bekannte Artikel und ganze Mengen, Name und Preis immer aus lib/products.ts. */
 function geprueft(abgelegt: unknown): Pick<CartStore, 'items' | 'lastActivity'> | null {
   const { items, lastActivity } = (abgelegt ?? {}) as { items?: unknown; lastActivity?: unknown };
-  if (!Array.isArray(items) || typeof lastActivity !== 'number' || isExpired(lastActivity)) return null;
+  if (!Array.isArray(items) || typeof lastActivity !== 'number') return null;
+  if (lastActivity > Date.now() || isExpired(lastActivity)) return null;
   const sauber = new Map<string, CartItem>();
   for (const eintrag of items as ({ productId?: unknown; quantity?: unknown } | null)[]) {
     const productId = eintrag?.productId;
@@ -40,7 +41,7 @@ function geprueft(abgelegt: unknown): Pick<CartStore, 'items' | 'lastActivity'> 
     const artikel = ARTIKEL.get(productId);
     if (artikel && !sauber.has(productId)) sauber.set(productId, { productId, ...artikel, quantity });
   }
-  return { items: [...sauber.values()], lastActivity: Math.min(lastActivity, Date.now()) };
+  return { items: [...sauber.values()], lastActivity };
 }
 
 // skipHydration: geladen wird erst nach dem Mounten (components/ui/SitzungLaden.tsx).

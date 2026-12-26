@@ -6,6 +6,7 @@ import { X, Minus, Plus, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { useLanguageStore } from '@/lib/i18n/language-store';
 import { track } from '@/lib/consent/tags';
 
 const BEDIENBAR = 'a[href], button:not([disabled]), input:not([disabled])';
@@ -15,6 +16,7 @@ export default function CartDrawer() {
   const total = getCartTotal(items);
   const [loading, setLoading] = useState(false);
   const t = useTranslation();
+  const language = useLanguageStore((s) => s.language);
   const dialog = useRef<HTMLDivElement>(null);
 
   // Fokus beim Öffnen in den Dialog, beim Schließen zurück zum Auslöser. Gibt es
@@ -88,6 +90,7 @@ export default function CartDrawer() {
     }
   }
 
+  // z-[110]: über dem Cookie-Hinweis (z-[100]), der sonst die Kasse verdeckt.
   return (
     <AnimatePresence>
       {isOpen && (
@@ -97,20 +100,21 @@ export default function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeCart}
-            className="fixed inset-0 bg-black/60 z-50"
+            className="fixed inset-0 bg-black/60 z-[110]"
           />
 
           <motion.div
             ref={dialog}
             role="dialog"
             aria-modal="true"
+            lang={language}
             aria-labelledby="warenkorb-titel"
             tabIndex={-1}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-surface z-50 flex flex-col"
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-surface z-[110] flex flex-col"
           >
             <div className="flex items-center justify-between p-6 border-b border-white/10">
               <h2 id="warenkorb-titel" className="font-heading text-xl font-bold">{t.cart.cartTitle}</h2>

@@ -235,7 +235,7 @@ try {
       await warte(800);
       const inhalt = (await korb.count()) ? await korb.innerText() : "";
       check(/Makita/.test(inhalt) && /16,80/.test(inhalt), "Warenkorb zeigt Adapter und Preis");
-      await tab.goto(BASE + "/success", { waitUntil: "networkidle" });
+      await tab.goto(BASE + "/success?session_id=cs_test_e2e", { waitUntil: "networkidle" });
       await tab.goto(BASE + "/", { waitUntil: "networkidle" });
       check((await tab.locator('nav button[aria-label="Cart"]').count()) === 1, "nach /success ist der Warenkorb leer");
       check(meldungen.length === 0, `keine Konsolen- oder Hydration-Fehler (${meldungen.join(" | ").slice(0, 200)})`);

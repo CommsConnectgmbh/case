@@ -17,6 +17,15 @@ export default function SitzungLaden() {
   useEffect(() => {
     void useLanguageStore.persist.rehydrate();
     void useCartStore.persist.rehydrate();
+    // Zurück aus dem Seitencache (etwa von der Kasse): Der Arbeitsspeicher ist
+    // veraltet, die Ablage gilt. Sonst käme ein schon bezahlter Warenkorb wieder.
+    const zurueck = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      void useLanguageStore.persist.rehydrate();
+      void useCartStore.persist.rehydrate();
+    };
+    window.addEventListener('pageshow', zurueck);
+    return () => window.removeEventListener('pageshow', zurueck);
   }, []);
 
   useEffect(() => {
