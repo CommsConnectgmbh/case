@@ -16,6 +16,9 @@ const PRICE_MAP: Record<string, string | undefined> = {
   'adapter-fein': process.env.STRIPE_PRICE_ADAPTER_FEIN,
 };
 
+// Stripe-Kennung für die Rechnung im Livebetrieb. Kein Zugang.
+const LIVE_ACCOUNT_TAX_ID = 'txi_1TtRDBBsPi2wDzPVeAZInfAK';
+
 export async function POST(req: Request) {
   try {
     const { items } = await req.json();
@@ -52,9 +55,10 @@ export async function POST(req: Request) {
     }
 
     const metadata = { source: '5g-case-shop' };
-    // Stripe-ID (txi_…) der eigenen USt-IdNr. Auf Rechnungen aus Einmalzahlungen
-    // setzt Stripe sie nicht von selbst. Ohne sie wäre die Rechnung unvollständig: kein Kauf.
-    const eigeneUstId = process.env.STRIPE_ACCOUNT_TAX_ID?.trim();
+    // Im Livebetrieb fest, im Testbetrieb aus STRIPE_ACCOUNT_TAX_ID.
+    const eigeneUstId = /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? '')
+      ? LIVE_ACCOUNT_TAX_ID
+      : process.env.STRIPE_ACCOUNT_TAX_ID?.trim();
     if (!eigeneUstId) {
       console.error('Checkout: STRIPE_ACCOUNT_TAX_ID fehlt, Kauf abgebrochen.');
       return NextResponse.json(

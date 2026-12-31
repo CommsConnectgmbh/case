@@ -96,6 +96,17 @@ describe("Checkout", () => {
     expect(sent).toHaveLength(0);
   });
 
+  it.each([undefined, "txi_andere"])("Livebetrieb: feste Kennung aus dem Code, Umgebung %j spielt keine Rolle", async (wert) => {
+    vi.stubEnv("STRIPE_SECRET_KEY", ["sk", "live", "x"].join("_"));
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", wert);
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    const res = await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+    expect(res.status).toBe(200);
+    expect(create.mock.lastCall![0].invoice_creation.invoice_data.account_tax_ids).toEqual([expect.stringMatching(/^txi_[A-Za-z0-9]{24}$/)]);
+  });
+
   it("Stripe-Fehler oder leerer Warenkorb: nichts gezaehlt", async () => {
     create.mockRejectedValue(new Error("stripe down"));
     expect((await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }))).status).toBe(500);
