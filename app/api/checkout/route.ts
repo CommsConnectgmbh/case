@@ -16,6 +16,9 @@ const PRICE_MAP: Record<string, string | undefined> = {
   'adapter-fein': process.env.STRIPE_PRICE_ADAPTER_FEIN,
 };
 
+// Stripe-Kennung für die Rechnung im Livebetrieb. Kein Zugang.
+const LIVE_ACCOUNT_TAX_ID = 'txi_1TtRDBBsPi2wDzPVeAZInfAK';
+
 export async function POST(req: Request) {
   try {
     const { items } = await req.json();
@@ -51,9 +54,24 @@ export async function POST(req: Request) {
       );
     }
 
+    const metadata = { source: '5g-case-shop' };
+    // Im Livebetrieb fest, im Testbetrieb aus STRIPE_ACCOUNT_TAX_ID.
+    const eigeneUstId = /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? '')
+      ? LIVE_ACCOUNT_TAX_ID
+      : process.env.STRIPE_ACCOUNT_TAX_ID?.trim();
+    if (!eigeneUstId) {
+      console.error('Checkout: STRIPE_ACCOUNT_TAX_ID fehlt, Kauf abgebrochen.');
+      return NextResponse.json(
+        { error: 'Fehler beim Checkout. Bitte versuchen Sie es erneut.' },
+        { status: 500 }
+      );
+    }
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items,
+      // Die Preise sind in Stripe brutto hinterlegt ("inclusive"). Der Betrag
+      // bleibt also gleich, die Umsatzsteuer steht jetzt als Zeile auf der Rechnung.
+      automatic_tax: { enabled: true },
       billing_address_collection: 'required',
       shipping_address_collection: {
         allowed_countries: [
@@ -66,6 +84,8 @@ export async function POST(req: Request) {
       invoice_creation: {
         enabled: true,
         invoice_data: {
+          metadata,
+          account_tax_ids: [eigeneUstId],
           footer: 'Comms Connect GmbH · Tal 30 · 80331 München · GF: Rainer Roloff',
           custom_fields: [
             { name: 'Ansprechpartner', value: 'Rainer Roloff' },
@@ -82,9 +102,8 @@ export async function POST(req: Request) {
       submit_type: 'pay',
       success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/#shop`,
-      metadata: {
-        source: '5g-case-shop',
-      },
+      metadata,
+      payment_intent_data: { metadata },
     });
 
     // Reichweitenmessung: Checkout gestartet, ohne Warenkorb- oder Kundendaten.

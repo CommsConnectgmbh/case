@@ -18,6 +18,8 @@ vi.mock("@/lib/stripe", () => ({ stripe: { checkout: { sessions: { create } } } 
 
 vi.stubEnv("HUBSPOT_API_TOKEN", "");
 vi.stubEnv("STRIPE_PRICE_5G_STANDARD", "price_test");
+vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+vi.stubEnv("STRIPE_SECRET_KEY", "");
 
 // Drossel abgeklemmt (eigene Tests in formular-sicherheit.test.ts).
 vi.mock("@/lib/formular-drossel", async (orig) => {
@@ -64,6 +66,46 @@ describe("Checkout", () => {
     await flush();
     expect(sent).toEqual([{ kind: "cta", path: "/start", ziel: "checkout", client_kind: "mensch", referrer_host: null, from_path: "/" }]);
     expect(JSON.stringify(sent)).not.toContain("case-standard");
+  });
+
+  it("Rechnung mit Umsatzsteuer als eigener Zeile, Kennzeichen auf Zahlung und Rechnung", async () => {
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    const kennzeichen = { source: "5g-case-shop" };
+    expect(create.mock.lastCall![0]).toMatchObject({
+      automatic_tax: { enabled: true },
+      billing_address_collection: "required",
+      customer_creation: "always",
+      metadata: kennzeichen,
+      payment_intent_data: { metadata: kennzeichen },
+      invoice_creation: { enabled: true, invoice_data: { metadata: kennzeichen, account_tax_ids: ["txi_test"] } },
+    });
+  });
+
+  it.each([undefined, "", "  "])("ohne eigene USt-IdNr. (%j): kein Kauf, Protokoll nennt die Variable, Kunde sieht den Standardhinweis", async (wert) => {
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", wert);
+    const protokoll = vi.spyOn(console, "error").mockImplementation(() => {});
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    const res = await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Fehler beim Checkout. Bitte versuchen Sie es erneut." });
+    expect(protokoll.mock.calls.flat().join(" ")).toContain("STRIPE_ACCOUNT_TAX_ID");
+    protokoll.mockRestore();
+    expect(create).not.toHaveBeenCalled();
+    await flush();
+    expect(sent).toHaveLength(0);
+  });
+
+  it.each([undefined, "txi_andere"])("Livebetrieb: feste Kennung aus dem Code, Umgebung %j spielt keine Rolle", async (wert) => {
+    vi.stubEnv("STRIPE_SECRET_KEY", ["sk", "live", "x"].join("_"));
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", wert);
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    const res = await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+    expect(res.status).toBe(200);
+    expect(create.mock.lastCall![0].invoice_creation.invoice_data.account_tax_ids).toEqual(["txi_1TtRDBBsPi2wDzPVeAZInfAK"]);
   });
 
   it("Stripe-Fehler oder leerer Warenkorb: nichts gezaehlt", async () => {
