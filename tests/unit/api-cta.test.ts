@@ -66,6 +66,21 @@ describe("Checkout", () => {
     expect(JSON.stringify(sent)).not.toContain("case-standard");
   });
 
+  it("Rechnung mit Umsatzsteuer als eigener Zeile, Kennzeichen auf Zahlung und Rechnung", async () => {
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    const kennzeichen = { source: "5g-case-shop" };
+    expect(create.mock.lastCall![0]).toMatchObject({
+      automatic_tax: { enabled: true },
+      billing_address_collection: "required",
+      customer_creation: "always",
+      metadata: kennzeichen,
+      payment_intent_data: { metadata: kennzeichen },
+      invoice_creation: { enabled: true, invoice_data: { metadata: kennzeichen, account_tax_ids: ["txi_test"] } },
+    });
+  });
+
   it("Stripe-Fehler oder leerer Warenkorb: nichts gezaehlt", async () => {
     create.mockRejectedValue(new Error("stripe down"));
     expect((await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }))).status).toBe(500);

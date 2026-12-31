@@ -51,9 +51,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const metadata = { source: '5g-case-shop' };
+    // Stripe-ID (txi_…) der eigenen USt-IdNr. Auf Rechnungen aus Einmalzahlungen
+    // setzt Stripe sie nicht von selbst.
+    const eigeneUstId = process.env.STRIPE_ACCOUNT_TAX_ID?.trim();
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items,
+      // Die Preise sind in Stripe brutto hinterlegt ("inclusive"). Der Betrag
+      // bleibt also gleich, die Umsatzsteuer steht jetzt als Zeile auf der Rechnung.
+      automatic_tax: { enabled: true },
       billing_address_collection: 'required',
       shipping_address_collection: {
         allowed_countries: [
@@ -66,6 +73,8 @@ export async function POST(req: Request) {
       invoice_creation: {
         enabled: true,
         invoice_data: {
+          metadata,
+          ...(eigeneUstId ? { account_tax_ids: [eigeneUstId] } : {}),
           footer: 'Comms Connect GmbH · Tal 30 · 80331 München · GF: Rainer Roloff',
           custom_fields: [
             { name: 'Ansprechpartner', value: 'Rainer Roloff' },
@@ -82,9 +91,8 @@ export async function POST(req: Request) {
       submit_type: 'pay',
       success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/#shop`,
-      metadata: {
-        source: '5g-case-shop',
-      },
+      metadata,
+      payment_intent_data: { metadata },
     });
 
     // Reichweitenmessung: Checkout gestartet, ohne Warenkorb- oder Kundendaten.
