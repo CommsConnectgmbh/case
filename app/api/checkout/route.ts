@@ -53,8 +53,15 @@ export async function POST(req: Request) {
 
     const metadata = { source: '5g-case-shop' };
     // Stripe-ID (txi_…) der eigenen USt-IdNr. Auf Rechnungen aus Einmalzahlungen
-    // setzt Stripe sie nicht von selbst.
+    // setzt Stripe sie nicht von selbst. Ohne sie wäre die Rechnung unvollständig: kein Kauf.
     const eigeneUstId = process.env.STRIPE_ACCOUNT_TAX_ID?.trim();
+    if (!eigeneUstId) {
+      console.error('Checkout: STRIPE_ACCOUNT_TAX_ID fehlt, Kauf abgebrochen.');
+      return NextResponse.json(
+        { error: 'Fehler beim Checkout. Bitte versuchen Sie es erneut.' },
+        { status: 500 }
+      );
+    }
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items,
@@ -74,7 +81,7 @@ export async function POST(req: Request) {
         enabled: true,
         invoice_data: {
           metadata,
-          ...(eigeneUstId ? { account_tax_ids: [eigeneUstId] } : {}),
+          account_tax_ids: [eigeneUstId],
           footer: 'Comms Connect GmbH · Tal 30 · 80331 München · GF: Rainer Roloff',
           custom_fields: [
             { name: 'Ansprechpartner', value: 'Rainer Roloff' },

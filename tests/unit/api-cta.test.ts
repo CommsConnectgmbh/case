@@ -18,6 +18,7 @@ vi.mock("@/lib/stripe", () => ({ stripe: { checkout: { sessions: { create } } } 
 
 vi.stubEnv("HUBSPOT_API_TOKEN", "");
 vi.stubEnv("STRIPE_PRICE_5G_STANDARD", "price_test");
+vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
 
 // Drossel abgeklemmt (eigene Tests in formular-sicherheit.test.ts).
 vi.mock("@/lib/formular-drossel", async (orig) => {
@@ -67,7 +68,6 @@ describe("Checkout", () => {
   });
 
   it("Rechnung mit Umsatzsteuer als eigener Zeile, Kennzeichen auf Zahlung und Rechnung", async () => {
-    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
     create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
     await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
     const kennzeichen = { source: "5g-case-shop" };
@@ -79,6 +79,21 @@ describe("Checkout", () => {
       payment_intent_data: { metadata: kennzeichen },
       invoice_creation: { enabled: true, invoice_data: { metadata: kennzeichen, account_tax_ids: ["txi_test"] } },
     });
+  });
+
+  it.each([undefined, "", "  "])("ohne eigene USt-IdNr. (%j): kein Kauf, Protokoll nennt die Variable, Kunde sieht den Standardhinweis", async (wert) => {
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", wert);
+    const protokoll = vi.spyOn(console, "error").mockImplementation(() => {});
+    create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/x" });
+    const res = await checkout.POST(post("/api/checkout", { items: [{ productId: "case-standard", quantity: 1 }] }));
+    vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Fehler beim Checkout. Bitte versuchen Sie es erneut." });
+    expect(protokoll.mock.calls.flat().join(" ")).toContain("STRIPE_ACCOUNT_TAX_ID");
+    protokoll.mockRestore();
+    expect(create).not.toHaveBeenCalled();
+    await flush();
+    expect(sent).toHaveLength(0);
   });
 
   it("Stripe-Fehler oder leerer Warenkorb: nichts gezaehlt", async () => {
