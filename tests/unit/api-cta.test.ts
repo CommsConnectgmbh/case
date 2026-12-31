@@ -19,6 +19,7 @@ vi.mock("@/lib/stripe", () => ({ stripe: { checkout: { sessions: { create } } } 
 vi.stubEnv("HUBSPOT_API_TOKEN", "");
 vi.stubEnv("STRIPE_PRICE_5G_STANDARD", "price_test");
 vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
+vi.stubEnv("STRIPE_SECRET_KEY", "");
 
 // Drossel abgeklemmt (eigene Tests in formular-sicherheit.test.ts).
 vi.mock("@/lib/formular-drossel", async (orig) => {
@@ -104,7 +105,7 @@ describe("Checkout", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     vi.stubEnv("STRIPE_ACCOUNT_TAX_ID", "txi_test");
     expect(res.status).toBe(200);
-    expect(create.mock.lastCall![0].invoice_creation.invoice_data.account_tax_ids).toEqual([expect.stringMatching(/^txi_[A-Za-z0-9]{24}$/)]);
+    expect(create.mock.lastCall![0].invoice_creation.invoice_data.account_tax_ids).toEqual(["txi_1TtRDBBsPi2wDzPVeAZInfAK"]);
   });
 
   it("Stripe-Fehler oder leerer Warenkorb: nichts gezaehlt", async () => {
